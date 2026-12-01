@@ -165,7 +165,7 @@ if(!S.seriesCustom)S.seriesText=CONFIG.series||"";
 if(!S.targetCustom&&S.targetName!==CONFIG.targetName){S.targetName=CONFIG.targetName;S.folders={};S.subfolders={}}
 const saveS=()=>LS.set("bk.settings",S);
 const $=s=>document.querySelector(s);
-const VERSION="2026-11-11";
+const VERSION="2026-12-01";
 const DB={mem:new Map(),db:null,failed:false,
 async open(){if(this.db||this.failed)return this.db;try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("baustellenkamera",1);r.onupgradeneeded=()=>r.result.createObjectStore("items",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.failed=true}return this.db},
 async run(mode,fn){const db=await this.open();if(!db)return fn(null);return new Promise((res,rej)=>{const t=db.transaction("items",mode);const rq=fn(t.objectStore("items"));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)})},
@@ -629,7 +629,7 @@ function renderTeams(){
   const sel=$("#kstSel");sel.textContent="";
   const o0=document.createElement("option");o0.value="";o0.textContent=S.teams.length?"– Kostenstelle wählen –":"– noch keine Teams geladen –";sel.appendChild(o0);
   for(const t of S.teams){const o=document.createElement("option");o.value=t.id;o.textContent=t.kst?`${t.kst} – ${t.name}`:t.name;sel.appendChild(o)}
-  sel.value=S.kst?S.kst.id:"";renderFolders();renderTarget();renderProject();
+  sel.value=S.kst?S.kst.id:"";renderFolders();renderTarget();renderProject();autoPickKst();
 }
 function renderTarget(){
   const el=$("#kstTarget");
@@ -659,11 +659,12 @@ async function findTarget(gid,interactive){
   S.folders[gid]={driveId:drive.id,itemId:hit.id,name:S.targetName,path};saveS();if(S.kst&&S.kst.id===gid)renderTarget();return S.folders[gid];
 }
 const SCOPES_NOTIFY=["Chat.Create","ChatMessage.Send","GroupMember.Read.All"];
+function tSilent(req){return Promise.race([msalApp.acquireTokenSilent(req),new Promise((_,r)=>setTimeout(()=>r(new Error("Zeitüberschreitung bei der Anmeldung – bitte erneut versuchen.")),20000))])}
 async function token(interactive,scopes){
-  if(scopes){if(!msalApp||!account)throw new Error("Nicht angemeldet.");return (await msalApp.acquireTokenSilent({scopes,account})).accessToken}
+  if(scopes){if(!msalApp||!account)throw new Error("Nicht angemeldet.");return (await tSilent({scopes,account})).accessToken}
   if(!msalApp)throw new Error(loginProblem()||"Anmeldung nicht eingerichtet (Einstellungen → Client-ID).");
   if(!account){if(interactive){await msalApp.loginRedirect(loginOpts());return new Promise(()=>{})}throw new Error("Nicht bei Microsoft angemeldet.")}
-  try{return (await msalApp.acquireTokenSilent({scopes:SCOPES,account})).accessToken}
+  try{return (await tSilent({scopes:SCOPES,account})).accessToken}
   catch(e){if(interactive){await msalApp.acquireTokenRedirect({scopes:SCOPES,account});return new Promise(()=>{})}throw new Error("Anmeldung abgelaufen – bitte neu anmelden.")}
 }
 async function fetchT(url,opt={},ms=45000){
@@ -747,16 +748,16 @@ async function sendNotifications(){
   scheduleNotify();
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){scheduleNotify();if(S.autoUpload&&account&&navigator.onLine)processQueue()}});
-let busy=false,warnedQueue=false;
+let busy=false,busyAt=0,warnedQueue=false;
 function connType(){try{const c=navigator.connection;if(c&&typeof c.type==="string")return c.type}catch(e){}return null}
 function origAllowedNow(){return connType()!=="cellular"}
 function itemDone(it){return it.mainDone&&(!it.orig||it.origDone)}
 async function processQueue(interactive){
-  if(busy)return;
+  if(busy){if(Date.now()-busyAt>180000)busy=false;else return}
   if(!S.clientId){if(interactive){toast("Bitte zuerst den Upload einrichten.");openSettings()}return}
   if(!navigator.onLine){if(interactive)toast("Kein Netz – Fotos werden später hochgeladen.");return}
   if(!account&&!interactive)return;
-  busy=true;
+  busy=true;busyAt=Date.now();
   try{
     const items=(await DB.all()).filter(i=>i.status!=="hochgeladen"&&(i.blob||i.orig)).sort((a,b)=>a.created-b.created);
     /* Phase 1: gestempelte Fotos zuerst – klein, kommen auch bei schwachem Netz durch */
