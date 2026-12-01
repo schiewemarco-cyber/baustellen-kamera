@@ -1,7 +1,7 @@
 /* Baustellen-Kamera – Offline-Speicher
    Die App startet damit auch ohne Netz. Bei Netz wird immer die neueste
    Version geladen. Nach einer Änderung an dieser Datei die Nummer erhöhen. */
-const CACHE = "baustellen-kamera-v6";
+const CACHE = "baustellen-kamera-v7";
 const CORE = [
   "./",
   "./index.html",
@@ -34,6 +34,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.searchParams.has("fresh")) return; /* Update-Prüfung immer direkt aus dem Netz */
   if (NEVER.test(url.host)) return;
 
   /* Seite selbst: erst Netz (neueste Version), sonst gespeicherte Version */
