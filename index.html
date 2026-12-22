@@ -235,6 +235,23 @@ dialog.draw{border-radius:0;margin:0}
   .tag,.btn,.shutter button{transition:transform .12s,background-color .15s,color .15s}.prog i{transition:width .5s var(--ease)}
   @keyframes sheet{from{opacity:0;transform:translateY(48px)}}@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}}@keyframes fade{from{opacity:0}}@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
 }
+.kst .main{padding:14px 16px 0;gap:0}
+.cap{display:block;font:600 15px/1.2 var(--f-body);color:#fff;margin-bottom:5px}
+.kst .pick{background:#fff;color:var(--ink);border-radius:var(--rad);padding:12px 12px 12px 14px;align-items:center;min-height:50px;margin-bottom:12px}
+.kst .pick b{font:700 19px/1.2 var(--f-display);text-transform:none}
+.kst .pick svg{width:22px;height:22px;color:var(--deep)}
+.kst .pick select{inset:0;width:100%;height:100%}
+.kst .line{padding:12px 0;gap:12px}
+.kst .main>.line{border-top:1px solid rgba(255,255,255,.45)}
+.kst .line b{font:800 21px/1.2 var(--f-display)}
+.kst .line .src{font:500 16px/1.35 var(--f-body)}
+.kst .foot{background:none;padding:0 16px;gap:0}
+.kst .foot>.line{border-top:1px solid rgba(255,255,255,.45)}
+.kst #kstTarget{font:700 17px/1.3 var(--f-display)}
+.kst .main .fold,.kst .foot .fold{background:var(--deep);margin:0 -16px;padding:14px 16px}
+.kst .line .ghost{width:auto;height:auto;min-height:44px;min-width:88px;margin:0;padding:8px 14px;font-size:16px;border-radius:var(--rad);background:#fff;color:#00552a}
+.kst .line .ghost::before{content:none}
+.kst .line .ghost::after{inset:0 -8px}
 </style>
 </head>
 <body>
@@ -244,8 +261,9 @@ dialog.draw{border-radius:0;margin:0}
   <h1 class="vh">Baustellen-Kamera</h1>
 </header></div>
 <div class="site"><section class="kst" aria-label="Baustelle"><div class="main">
+    <span class="cap" aria-hidden="true">Baustelle</span>
     <div class="pick"><b id="projLabel">Baustelle wählen</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg><select id="kstSel" aria-label="Baustelle wählen"><option value="">– Kostenstelle wählen –</option></select></div>
-    <div class="line"><div><b id="addrLine">Adresse wird ermittelt …</b><span class="src" id="addrSrc"></span></div><button type="button" class="ghost" id="addrEdit" aria-label="Adresse ändern" aria-expanded="false">Ändern</button></div>
+    <div class="line"><div><span class="cap">Adresse</span><b id="addrLine">Adresse wird ermittelt …</b><span class="src" id="addrSrc"></span></div><button type="button" class="ghost" id="addrEdit" aria-label="Adresse ändern" aria-expanded="false">Ändern</button></div>
     <div id="addrBox" class="fold" hidden>
       <div class="grid">
         <div class="field"><label for="fStreet">Straße</label><input type="text" id="fStreet" autocomplete="off"></div>
@@ -256,7 +274,7 @@ dialog.draw{border-radius:0;margin:0}
       <button type="button" class="link" id="addrAuto" hidden>Wieder automatisch</button>
     </div>
     </div><div class="foot">
-    <div class="line"><div id="kstTarget">Nach der Anmeldung erscheinen hier deine Teams.</div><button type="button" class="ghost" id="folderEdit" aria-label="Ordner ändern" aria-expanded="false">Ändern</button></div>
+    <div class="line"><div><span class="cap">Ordner in Teams</span><div id="kstTarget">Nach der Anmeldung erscheinen hier deine Teams.</div></div><button type="button" class="ghost" id="folderEdit" aria-label="Ordner ändern" aria-expanded="false">Ändern</button></div>
     <div id="folderBox" class="fold" hidden>
       <label class="label" for="folderSel" id="folderHead">Ordner</label>
       <select id="folderSel"></select>
@@ -282,8 +300,8 @@ dialog.draw{border-radius:0;margin:0}
     <span class="chip" id="chipQueue"><i></i><span>0 wartend</span></span>
   </div>
   <section class="panel" aria-label="Foto-Angaben">
-    <div class="field"><label for="fNote" class="vh">Notiz</label>
-      <div class="inrow"><input type="text" id="fNote" maxlength="80" autocomplete="off" placeholder="Notiz, z. B. Tiefe 0,60 m"><button type="button" class="iconbtn" id="noteClear" aria-label="Notiz löschen">✕</button></div>
+    <div class="field"><label for="fNote">Notiz</label>
+      <div class="inrow"><input type="text" id="fNote" maxlength="80" autocomplete="off" placeholder="z. B. Tiefe 0,60 m"><button type="button" class="iconbtn" id="noteClear" aria-label="Notiz löschen">✕</button></div>
       <div class="tags" id="noteTags"></div>
     </div>
     <div class="field serie"><label for="seriesSel">Fotoreihe</label><select id="seriesSel"></select></div>
@@ -478,7 +496,7 @@ if(!S.seriesCustom)S.seriesText=CONFIG.series||"";
 if(!S.targetCustom&&S.targetName!==CONFIG.targetName){S.targetName=CONFIG.targetName;S.folders={};S.subfolders={}}
 const saveS=()=>LS.set("bk.settings",S);
 const $=s=>document.querySelector(s);
-const VERSION="2026-12-22e";
+const VERSION="2026-12-22f";
 const DB={mem:new Map(),bmem:new Map(),db:null,failed:false,
   async open(){if(this.db||this.failed)return this.db;try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("baustellenkamera",2);
     r.onupgradeneeded=e=>{const db=r.result,tx=e.target.transaction;
@@ -588,7 +606,7 @@ function clearAddr(){addr={street:"",no:"",zip:"",city:""};LS.set("bk.addr",addr
 function dropStaleAddr(){if(!addrManual&&addrText()&&pos&&pos.acc<=100&&(!addrAt||addrAt.lat==null||dist(addrAt,pos)>100))clearAddr()}
 const AF={street:"#fStreet",no:"#fNo",zip:"#fZip",city:"#fCity"};
 function fillAddr(){for(const k in AF)$(AF[k]).value=addr[k]||"";renderTarget();if(typeof renderHA==="function"&&$("#haBox"))renderHA();$("#addrAuto").hidden=!addrManual;addrHead()}
-function addrHead(msg){const t=addrText();$("#addrLine").textContent=t||"Keine Adresse";$("#addrSrc").textContent=msg||(addrManual?"von Hand eingetragen":t?"automatisch ermittelt":navigator.onLine?"wird ermittelt …":"kein Netz, bitte eintragen")}
+function addrHead(msg){const t=addrText();const st=[addr.street,addr.no].filter(Boolean).join(" "),ct=[addr.zip,addr.city].filter(Boolean).join(" ");$("#addrLine").textContent=st||ct||"Keine Adresse";$("#addrSrc").textContent=(st&&ct?ct+" · ":"")+(msg||(addrManual?"von Hand eingetragen":t?"automatisch":navigator.onLine?"wird ermittelt …":"kein Netz, bitte eintragen"))}
 $("#addrEdit").onclick=()=>fold("#addrBox","#addrEdit");
 function fold(box,btn){const h=$(box).hidden;$(box).hidden=!h;$(btn).textContent=h?"Fertig":"Ändern";$(btn).setAttribute("aria-expanded",h)}
 $("#folderEdit").onclick=()=>fold("#folderBox","#folderEdit");
