@@ -262,6 +262,16 @@ dialog.draw{border-radius:0;margin:0}
 .flash{padding-left:0;padding-right:0;padding-bottom:0}
 .flash .say{padding-left:var(--l);padding-right:var(--r)}
 .tags{gap:8px}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fhead .link{min-height:44px;margin:-10px 0;padding:0 0 0 12px;align-self:center}
+.chiplist{list-style:none;margin:0;padding:0}
+.chiplist li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid #dfe3df;font:600 17px/1.3 var(--f-body)}
+.chiplist li>span{min-width:0;overflow-wrap:anywhere}
+.chiplist .link{color:#a32221;min-height:44px;align-self:center;flex:none}
+.chiplist label{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;cursor:pointer}
+.chiplist input{width:26px;height:26px;flex:none;accent-color:var(--green)}
+#chipDlg h3{margin:4px 0 -8px}
+#chipAdd{flex:none}
 </style>
 </head>
 <body>
@@ -304,7 +314,7 @@ dialog.draw{border-radius:0;margin:0}
   <div class="banner alert" id="siteWarn" hidden></div>
   <div class="banner alert" id="addrWarn" hidden></div>
   <section class="panel" aria-label="Foto-Angaben">
-    <div class="field"><label for="fNote">Notiz</label>
+    <div class="field"><div class="fhead"><label for="fNote">Notiz</label><button type="button" class="link" id="chipEdit">+ Eigener Knopf</button></div>
       <div class="inrow"><input type="text" id="fNote" maxlength="80" autocomplete="off" placeholder="z. B. Tiefe 0,60 m"><button type="button" class="iconbtn" id="noteClear" aria-label="Notiz löschen">✕</button></div>
       <div class="tags" id="noteTags"></div>
     </div>
@@ -353,6 +363,16 @@ dialog.draw{border-radius:0;margin:0}
   <dl class="facts" id="viewFacts"></dl>
   <div class="btns"><button type="button" class="btn primary" id="btnUpload">Jetzt hochladen</button><a class="btn primary" id="viewLink" target="_blank" rel="noopener">In Teams öffnen</a><button type="button" class="btn" id="btnDraw">Einzeichnen</button><button type="button" class="btn" id="btnShare">Teilen</button></div>
   <button type="button" class="btn danger" id="viewDel">Aus dem Verlauf löschen</button>
+</div></dialog>
+<dialog id="chipDlg" class="sheet"><div class="sheetin">
+  <div class="row"><h2>Notiz-Knöpfe</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <form class="field" id="chipForm" style="padding:0;gap:6px"><label for="chipNew">Eigener Knopf</label>
+    <div class="inrow"><input type="text" id="chipNew" maxlength="40" autocomplete="off" placeholder="z. B. Schacht gesetzt"><button type="submit" class="btn primary" id="chipAdd">Anlegen</button></div>
+    <div class="status" id="chipMsg" aria-live="polite"></div></form>
+  <ul class="chiplist" id="chipOwn"></ul>
+  <h3>Vorgegebene Knöpfe</h3>
+  <ul class="chiplist" id="chipStd"></ul>
+  <p class="help">Die Änderungen gelten nur auf diesem Handy.</p>
 </div></dialog>
 <dialog id="lampDlg" class="sheet"><div class="sheetin">
   <div class="row"><h2 id="lampHead">Status</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
@@ -431,7 +451,7 @@ dialog.draw{border-radius:0;margin:0}
     <div class="field"><label for="sSeries">Fotoreihen</label><textarea id="sSeries" rows="9"></textarea></div>
     <button type="button" class="link" id="seriesReset">Fotoreihen auf Vorgabe zurücksetzen</button>
     <p class="help">Eine Zeile mit <code>#</code> beginnt eine neue Fotoreihe, darunter ein Schritt pro Zeile. Eine Reihe mit nur einem Schritt ist ein Einzel-Nachweis ohne Schrittfolge. Mit <code>| Stärke (cm)</code> hinter einem Schritt fragt die App einen Messwert ab, der im Foto und im Dateinamen steht.</p>
-    <div class="field"><label for="sChips">Notiz-Knöpfe (einer pro Zeile)</label><textarea id="sChips" rows="6"></textarea></div>
+    <div class="btns"><button type="button" class="btn" id="sChipEdit">Notiz-Knöpfe bearbeiten</button></div>
     <label class="check"><input type="checkbox" id="sOrig"> Originalfoto ohne Stempel zusätzlich hochladen (Unterordner „Originale“)</label>
     <label class="check"><input type="checkbox" id="sLogo"> Firmenlogo im Stempel</label>
     <label class="check"><input type="checkbox" id="sSound"> Ton &amp; Vibration bei der Aufnahme</label>
@@ -485,13 +505,16 @@ Absperrung
 Beschilderung Ende
 Übersicht`,
   // Knöpfe unter dem Notizfeld, einer pro Zeile
-  noteChips:`Muffe gesetzt
-Warnband
+  noteChips:`Vor Beginn
+Fremdleitung
 Leerrohr verlegt
-Verdichtet
-Verfüllt
+Muffe gesetzt
+Warnband
+Verfüllt und verdichtet
+Oberfläche fertig
+Schaden
 Mangel
-Schaden`,
+Mangel behoben`,
   uploadOriginal:true,         // Originalfoto zusätzlich hochladen
   logoInStamp:true             // Firmenlogo im Stempel
 };
@@ -505,7 +528,7 @@ if(!S.seriesCustom)S.seriesText=CONFIG.series||"";
 if(!S.targetCustom&&S.targetName!==CONFIG.targetName){S.targetName=CONFIG.targetName;S.folders={};S.subfolders={}}
 const saveS=()=>LS.set("bk.settings",S);
 const $=s=>document.querySelector(s);
-const VERSION="2026-12-22i";
+const VERSION="2026-12-22j";
 const DB={mem:new Map(),bmem:new Map(),db:null,failed:false,
   async open(){if(this.db||this.failed)return this.db;try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("baustellenkamera",2);
     r.onupgradeneeded=e=>{const db=r.result,tx=e.target.transaction;
@@ -747,7 +770,27 @@ function shutterLabel(){const b=$("#btnShoot");if(!b||b.disabled)return;const se
 $("#fNote").value=S.note;
 function setNote(v){S.note=v;$("#fNote").value=v;LS.set("bk.note",v);renderTags()}
 const noteParts=()=>(S.note||"").split(",").map(x=>x.trim()).filter(Boolean);
-const chipList=()=>(S.chipsText||CONFIG.noteChips||"").split("\n").map(x=>x.trim()).filter(Boolean);
+const chipStd=()=>(CONFIG.noteChips||"").split("\n").map(x=>x.trim()).filter(Boolean);
+(function(){if(S.chipsV===2)return;S.ownChips=S.ownChips||[];S.hideChips=S.hideChips||[];
+  const list=(S.chipsText||"").split("\n").map(x=>x.trim()).filter(Boolean),std=chipStd(),old=["Muffe gesetzt","Warnband","Leerrohr verlegt","Verdichtet","Verfüllt","Mangel","Schaden"];
+  if(list.length){S.ownChips=[...new Set(list.filter(x=>!old.includes(x)&&!std.includes(x)).map(chipClean).filter(Boolean))];S.hideChips=old.filter(x=>std.includes(x)&&!list.includes(x));
+    if(!list.includes("Verdichtet")&&!list.includes("Verfüllt"))S.hideChips.push("Verfüllt und verdichtet");S.chipsOld=S.chipsText}
+  S.chipsText="";S.chipsV=2;saveS()})();
+function chipClean(t){return t.replace(/[,\n]+/g," ").replace(/\s+/g," ").trim().slice(0,40)}
+const chipList=()=>[...S.ownChips,...chipStd().filter(c=>!S.hideChips.includes(c))];
+function chipRender(){const o=$("#chipOwn"),t=$("#chipStd");o.textContent="";t.textContent="";o.hidden=!S.ownChips.length;
+  for(const c of S.ownChips){const li=document.createElement("li"),n=document.createElement("span"),b=document.createElement("button");n.textContent=c;b.type="button";b.className="link";b.textContent="Löschen";b.setAttribute("aria-label",`${c} löschen`);
+    b.onclick=()=>{S.ownChips=S.ownChips.filter(x=>x!==c);chipSave(`„${c}“ gelöscht.`);$("#chipNew").focus()};li.append(n,b);o.appendChild(li)}
+  for(const c of chipStd()){const li=document.createElement("li"),l=document.createElement("label"),n=document.createElement("span"),k=document.createElement("input");n.textContent=c;k.type="checkbox";k.checked=!S.hideChips.includes(c);
+    k.onchange=()=>{S.hideChips=S.hideChips.filter(x=>x!==c);if(!k.checked)S.hideChips.push(c);saveS();renderTags()};l.append(n,k);li.appendChild(l);t.appendChild(li)}}
+function chipSave(msg){saveS();chipRender();renderTags();$("#chipMsg").textContent=msg}
+function openChips(){$("#chipMsg").textContent="";const n=chipClean(S.note||"");$("#chipNew").value=n&&!noteParts().some(p=>chipList().includes(p))?n:"";chipRender();$("#chipDlg").showModal()}
+$("#chipEdit").onclick=openChips;$("#sChipEdit").onclick=openChips;
+$("#chipForm").onsubmit=e=>{e.preventDefault();const v=chipClean($("#chipNew").value),same=x=>x.toLowerCase()===v.toLowerCase();if(!v){$("#chipMsg").textContent="Bitte erst einen Text eingeben.";$("#chipNew").focus();return}
+  const st=chipStd().find(same);
+  if(S.ownChips.some(same)||(st&&!S.hideChips.includes(st))){$("#chipMsg").textContent=`„${v}“ gibt es schon.`;return}
+  if(st)S.hideChips=S.hideChips.filter(x=>x!==st);else S.ownChips=[v,...S.ownChips];
+  LS.set("bk.notes",LS.get("bk.notes",[]).filter(x=>!same(x)));$("#chipNew").value="";chipSave(`„${st||v}“ ist angelegt.`)};
 function rememberNote(n){if(!n||chipList().includes(n))return;LS.set("bk.notes",[n,...LS.get("bk.notes",[]).filter(x=>x!==n)].slice(0,4))}
 function renderTags(){const box=$("#noteTags"),parts=noteParts();box.textContent="";
   const add=(t,on,fn,old)=>{const b=document.createElement("button");b.type="button";b.className="tag"+(on?" on":"")+(old?" old":"");b.textContent=t;b.setAttribute("aria-pressed",on);b.onclick=fn;box.appendChild(b)};
@@ -1485,7 +1528,7 @@ function openSettings(){
   $("#sTarget").value=S.targetName;$("#sFolderDef").value=S.folderDefault||"street";$("#sAuto").checked=!!S.autoUpload;$("#sDay").checked=!!S.dayFolder;
   $("#entraFields").style.display=LOCKED?"none":"contents";$("#entraHelp").hidden=LOCKED;$("#entraLocked").hidden=!LOCKED;
   $("#sKey").parentElement.hidden=!!CONFIG.gkey;
-  $("#sSeries").value=S.seriesText||"";$("#sChips").value=chipList().join("\n");$("#sOrig").checked=!!S.uploadOriginal;$("#sNotify").checked=S.notifyOwners!==false;$("#notifyHelp").textContent=`Zusammenfassung täglich um ${CONFIG.notifyTime||"15:00"} Uhr – nur an die Team-Besitzer der Kostenstelle (außer dir). Fotos nach dieser Uhrzeit kommen in die Zusammenfassung vom nächsten Tag; die App muss dafür um diese Zeit oder danach einmal geöffnet sein. Mehr als ${Math.round((CONFIG.notifyMaxAgeH||48)/24)} Tage alte Zusammenfassungen werden nicht mehr nachgereicht. Beim Versand zeigt die App kurz an, was an wen ging.`;$("#sLogo").checked=!!S.logoInStamp;$("#sSound").checked=S.sound!==false;
+  $("#sSeries").value=S.seriesText||"";$("#sOrig").checked=!!S.uploadOriginal;$("#sNotify").checked=S.notifyOwners!==false;$("#notifyHelp").textContent=`Zusammenfassung täglich um ${CONFIG.notifyTime||"15:00"} Uhr – nur an die Team-Besitzer der Kostenstelle (außer dir). Fotos nach dieser Uhrzeit kommen in die Zusammenfassung vom nächsten Tag; die App muss dafür um diese Zeit oder danach einmal geöffnet sein. Mehr als ${Math.round((CONFIG.notifyMaxAgeH||48)/24)} Tage alte Zusammenfassungen werden nicht mehr nachgereicht. Beim Versand zeigt die App kurz an, was an wen ging.`;$("#sLogo").checked=!!S.logoInStamp;$("#sSound").checked=S.sound!==false;
   $("#sClient").value=S.clientId;$("#sTenant").value=S.tenantId;$("#sKey").value=S.gkey;$("#sMap").value=S.mapType;$("#sQual").value=String(S.quality);
   const f=S.kst&&S.folders[S.kst.id];
   $("#redirUri").textContent=redirectUri();$("#setStatus").textContent=(f?`KST ${S.kst.kst}: ${f.path} ✓`:"")+"  ·  Version "+VERSION;
@@ -1495,7 +1538,6 @@ function readForm(){
   const clientChanged=S.clientId!==$("#sClient").value.trim()||S.tenantId!==($("#sTenant").value.trim()||"organizations");
   const st=$("#sSeries").value.replace(/\r/g,"").trim(),def=(CONFIG.series||"").trim();
   S.seriesCustom=!!st&&st!==def;
-  const ct=$("#sChips").value.replace(/\r/g,"").trim();S.chipsText=ct===(CONFIG.noteChips||"").trim()?"":ct;
   Object.assign(S,{seriesText:S.seriesCustom?st:def,uploadOriginal:$("#sOrig").checked,notifyOwners:$("#sNotify").checked,logoInStamp:$("#sLogo").checked,sound:$("#sSound").checked});
   const tgt=$("#sTarget").value.trim()||CONFIG.targetName;if(tgt!==S.targetName){S.folders={};S.subfolders={}}
   S.targetCustom=tgt!==CONFIG.targetName;
