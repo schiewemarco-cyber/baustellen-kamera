@@ -54,11 +54,6 @@ header{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}
 .kst input,.kst .foot select{background:#fff;border:0}
 .kst .link{color:#fff;text-decoration-color:#fff}
 .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:14px var(--r) 14px var(--l)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:0;border-radius:0;background:#fff;font:700 15px/1.2 var(--f-display);color:var(--ink)}
-.chip i{width:9px;height:9px;background:#8a8a8a}
-.chip.ok i{background:var(--ok)} .chip.warn i{background:var(--warn)} .chip.bad i{background:var(--bad)}
-button.chip{cursor:pointer}
 .panel{background:var(--surface);padding:18px 16px;display:flex;flex-direction:column;gap:16px}
 h2{font:800 24px/1.1 var(--f-display);letter-spacing:-.02em;margin:0}
 .panel>h2,.sheetin h2,#setForm h2{justify-self:start;align-self:flex-start;border-bottom:4px solid var(--green);padding-bottom:3px}
@@ -180,9 +175,6 @@ dialog.draw{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0
 .line .ghost:focus-visible{outline:0}.line .ghost:focus-visible::after{outline:3px solid #fff}
 .line .ghost:active::after{background:rgba(255,255,255,.14)}
 .wrap{gap:12px;padding-top:12px}
-.chips{gap:6px 16px;padding:0 4px}
-.chip{background:none;padding:2px 0}.chip i{border-radius:50%;width:10px;height:10px}
-button.chip{min-height:32px}
 .panel{border-radius:22px;padding:16px;gap:14px}
 .panel>h2,.sheetin h2,#setForm h2{border:0;padding:0}
 input[type=text],input[type=url],input[type=password],input[type=date],select,textarea{border-radius:var(--rad);border-color:transparent;box-shadow:inset 0 -2px 0 transparent}
@@ -252,6 +244,19 @@ dialog.draw{border-radius:0;margin:0}
 .kst .line .ghost{width:auto;height:auto;min-height:44px;min-width:88px;margin:0;padding:8px 14px;font-size:16px;border-radius:var(--rad);background:#fff;color:#00552a}
 .kst .line .ghost::before{content:none}
 .kst .line .ghost::after{inset:0 -8px}
+.top{padding-bottom:6px}
+.lamps{max-width:640px;margin:8px -12px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #dfe3df}
+.lamp{min-width:0;min-height:52px;padding:7px 2px 5px;border:0;background:none;color:var(--ink);font:500 14px/1.2 var(--f-body);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px}
+.lamp>span{color:var(--muted)}
+.lamp b{display:flex;align-items:center;justify-content:center;gap:5px;font:700 15px/1.2 var(--f-display);white-space:nowrap}
+.lamp svg,.lampbig svg{flex:none;width:18px;height:18px;display:block}
+.lamp:active{background:var(--field)}
+.lampbig{display:flex;gap:14px;align-items:flex-start;font:500 17px/1.4 var(--f-body)}
+.lampbig svg{width:44px;height:44px}
+.lampbig b{display:block;font:800 21px/1.2 var(--f-display);margin-bottom:4px}
+@media (min-width:640px){.lamps{margin:8px auto 0}}
+@media (max-width:380px){.lamp b{font-size:14px;gap:3px}.lamp svg{width:16px;height:16px}}
+@media (prefers-reduced-motion:no-preference){.lamp svg.wait{animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}}
 </style>
 </head>
 <body>
@@ -259,7 +264,8 @@ dialog.draw{border-radius:0;margin:0}
   <button type="button" class="iconbtn" id="openSettings" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <img class="logo" alt="H.S. Schulz" src="data:image/png;base64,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">
   <h1 class="vh">Baustellen-Kamera</h1>
-</header></div>
+</header>
+<div class="lamps" role="group" aria-label="Status"><button type="button" class="lamp" id="lamp_gps"><span>GPS</span><b></b></button><button type="button" class="lamp" id="lamp_comp"><span>Kompass</span><b></b></button><button type="button" class="lamp" id="lamp_net"><span>Internet</span><b></b></button><button type="button" class="lamp" id="lamp_teams"><span>Teams</span><b></b></button></div><div class="vh" id="lampSay" aria-live="polite"></div></div>
 <div class="site"><section class="kst" aria-label="Baustelle"><div class="main">
     <span class="cap" aria-hidden="true">Baustelle</span>
     <div class="pick"><b id="projLabel">Baustelle wählen</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg><select id="kstSel" aria-label="Baustelle wählen"><option value="">– Kostenstelle wählen –</option></select></div>
@@ -292,13 +298,6 @@ dialog.draw{border-radius:0;margin:0}
   <div class="banner alert" id="setupBanner" hidden><span id="bannerText">Upload in Teams ist noch nicht eingerichtet. Fotos werden auf dem Gerät gesammelt und später hochgeladen.</span><button type="button" class="btn primary" id="bannerSettings">Jetzt einrichten</button></div>
   <div class="banner alert" id="siteWarn" hidden></div>
   <div class="banner alert" id="addrWarn" hidden></div>
-  <div class="chips" aria-live="polite">
-    <span class="chip ok" id="chipAll" hidden><i></i><span>Alles bereit</span></span>
-    <span class="chip" id="chipGps"><i></i><span>GPS wird gesucht …</span></span>
-    <button type="button" class="chip" id="chipCompass"><i></i><span>Kompass …</span></button>
-    <button type="button" class="chip" id="chipCloud"><i></i><span>Upload nicht eingerichtet</span></button>
-    <span class="chip" id="chipQueue"><i></i><span>0 wartend</span></span>
-  </div>
   <section class="panel" aria-label="Foto-Angaben">
     <div class="field"><label for="fNote">Notiz</label>
       <div class="inrow"><input type="text" id="fNote" maxlength="80" autocomplete="off" placeholder="z. B. Tiefe 0,60 m"><button type="button" class="iconbtn" id="noteClear" aria-label="Notiz löschen">✕</button></div>
@@ -349,6 +348,11 @@ dialog.draw{border-radius:0;margin:0}
   <dl class="facts" id="viewFacts"></dl>
   <div class="btns"><button type="button" class="btn primary" id="btnUpload">Jetzt hochladen</button><a class="btn primary" id="viewLink" target="_blank" rel="noopener">In Teams öffnen</a><button type="button" class="btn" id="btnDraw">Einzeichnen</button><button type="button" class="btn" id="btnShare">Teilen</button></div>
   <button type="button" class="btn danger" id="viewDel">Aus dem Verlauf löschen</button>
+</div></dialog>
+<dialog id="lampDlg" class="sheet"><div class="sheetin">
+  <div class="row"><h2 id="lampHead">Status</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="lampbig" id="lampBody"></div>
+  <div class="btns"><button type="button" class="btn primary" id="lampGo"></button></div>
 </div></dialog>
 <dialog id="preDlg" class="sheet"><div class="sheetin">
   <div class="row"><h2>Kurz prüfen</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
@@ -496,7 +500,7 @@ if(!S.seriesCustom)S.seriesText=CONFIG.series||"";
 if(!S.targetCustom&&S.targetName!==CONFIG.targetName){S.targetName=CONFIG.targetName;S.folders={};S.subfolders={}}
 const saveS=()=>LS.set("bk.settings",S);
 const $=s=>document.querySelector(s);
-const VERSION="2026-12-22f";
+const VERSION="2026-12-22g";
 const DB={mem:new Map(),bmem:new Map(),db:null,failed:false,
   async open(){if(this.db||this.failed)return this.db;try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("baustellenkamera",2);
     r.onupgradeneeded=e=>{const db=r.result,tx=e.target.transaction;
@@ -522,8 +526,6 @@ const DIRS=["N","NNO","NO","ONO","O","OSO","SO","SSO","S","SSW","SW","WSW","W","
 const dirName=h=>DIRS[Math.round(h/22.5)%16];
 const grp=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
-function setChip(id,text,state){const c=$(id);c.className="chip"+(state?" "+state:"");c.querySelector("span").textContent=text;
-  let open=0;for(const x of document.querySelectorAll(".chips .chip:not(#chipAll)")){x.hidden=x.classList.contains("ok");if(!x.hidden)open++}$("#chipAll").hidden=open>0}
 function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 const safe=s=>(s||"").normalize("NFC").replace(/["*:<>?\/\\|#%~&{}]+/g,"").replace(/\s+/g,"-").replace(/-+/g,"-").replace(/^[-.]+|[-.]+$/g,"").slice(0,60);
 function toUTM(lat,lon){
@@ -542,12 +544,66 @@ function toUTM(lat,lon){
   if(lat<0)No+=10000000;
   return {zone,band,E,N:No};
 }
+const LAMP_ICON={
+  ok:'<circle cx="12" cy="12" r="11" fill="#009640"/><path d="M6.8 12.5l3.5 3.5 7-7.5" fill="none" stroke="#fff" stroke-width="2.8"/>',
+  warn:'<path d="M12 1.5L23.3 22H.7z" fill="#f2b100"/><path d="M12 8.5v6.5M12 17v2.6" stroke="#0f0f0f" stroke-width="2.6"/>',
+  bad:'<path d="M7.5 1h9L23 7.5v9L16.5 23h-9L1 16.5v-9z" fill="#c4302f"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.8"/>',
+  "":'<circle cx="12" cy="12" r="9.5" fill="none" stroke="#6b6b6b" stroke-width="3" stroke-dasharray="5 4.95"/>'};
+const lampSvg=s=>`<svg viewBox="0 0 24 24" aria-hidden="true"${s?"":' class="wait"'}>${LAMP_ICON[s]}</svg>`;
+const LAMP_NAME={gps:"GPS",comp:"Kompass",net:"Internet",teams:"Teams"},LAMP_SAY={ok:"in Ordnung",warn:"eingeschränkt",bad:"Achtung","":"wird geprüft"},LAMPS={};
+let lampOpen="";
+function setLamp(id,state,word,head,text,go,direct){
+  const old=LAMPS[id];LAMPS[id]={state,word,head,text,go,direct};
+  if(!old||old.state!==state||old.word!==word){const b=$("#lamp_"+id);b.querySelector("b").innerHTML=lampSvg(state)+`<span>${esc(word)}</span>`;b.setAttribute("aria-label",`${LAMP_NAME[id]}: ${word}, ${LAMP_SAY[state]}`)}
+  if(state==="bad"&&(!old||old.state!=="bad"))$("#lampSay").textContent=`${LAMP_NAME[id]}: ${head}`;
+  if(lampOpen===id&&$("#lampDlg").open)lampBody()}
+function lampBody(){const l=LAMPS[lampOpen];$("#lampHead").textContent=LAMP_NAME[lampOpen];$("#lampBody").innerHTML=lampSvg(l.state)+`<div><b>${esc(l.head)}</b>${esc(l.text)}</div>`;
+  const g=$("#lampGo");g.hidden=!l.go;if(l.go)g.textContent=l.go[0]}
+for(const id in LAMP_NAME)$("#lamp_"+id).onclick=()=>{const l=LAMPS[id];if(!l)return;if(l.direct&&l.go){l.go[1]();return}lampOpen=id;lampBody();$("#lampDlg").showModal()};
+$("#lampGo").onclick=()=>{const l=LAMPS[lampOpen];$("#lampDlg").close();if(l&&l.go)l.go[1]()};
+function lampGps(acc){const w=acc<1000?`± ${acc} m`:"ungenau",a=acc<1000?`± ${acc} m`:"mehr als 1 km";
+  if(acc<=15)setLamp("gps","ok",w,"GPS ist bereit",`Dein Standort ist auf ${a} genau.`);
+  else setLamp("gps",acc<=50?"warn":"bad",w,acc<=50?"GPS ist etwas ungenau":"GPS ist zu ungenau",`Dein Standort ist nur auf ${a} genau. Geh ein Stück weg von Hauswänden und Bäumen und warte kurz. Prüfe sonst die Adresse, bevor du fotografierst.`,["Neu suchen",()=>gpsAgain(true)])}
+function lampGpsErr(e){
+  if(e.code===1)setLamp("gps","bad","gesperrt","Standort ist gesperrt","Ohne Freigabe fehlen Karte, Koordinaten und Adresse im Foto. iPhone: Einstellungen › Datenschutz & Sicherheit › Ortungsdienste › Safari-Websites auf „Beim Verwenden“ stellen. Android: beim App-Symbol unter App-Info die Berechtigung Standort erlauben. Danach die App neu öffnen.",["Erneut versuchen",()=>gpsAgain(true)]);
+  else if(!pos||Date.now()-pos.t>60000)setLamp("gps","bad","fehlt","Kein GPS-Signal","Geh möglichst ins Freie und warte kurz. Fotos kannst du trotzdem machen, trag die Adresse dann von Hand ein.",["Neu suchen",()=>gpsAgain(true)])}
+function gpsAgain(show){if(!navigator.geolocation)return;if(show)setLamp("gps","","sucht …","GPS wird gesucht","Das dauert im Freien meist nur ein paar Sekunden.");
+  navigator.geolocation.getCurrentPosition(setPos,lampGpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:25000})}
+let netWeak=false,netBusy=false;
+function lampNet(){
+  if(!navigator.onLine)setLamp("net","warn","offline","Kein Internet","Du kannst normal weiter fotografieren. Die Fotos bleiben auf dem Handy und werden hochgeladen, sobald wieder Netz da ist und die App offen ist. Karte und Adresse können fehlen.");
+  else if(netWeak)setLamp("net","warn","schwach","Internet ist sehr schwach","Das Handy ist verbunden, aber es kommt gerade nichts durch. Du kannst weiter fotografieren, die Fotos werden später hochgeladen.",["Neu prüfen",()=>probeNet()]);
+  else setLamp("net","ok","online","Internet ist da","Karte, Adresse und Upload funktionieren.")}
+async function probeNet(){
+  if(netBusy)return;if(!navigator.onLine){lampNet();return}
+  netBusy=true;const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  try{await fetch("./manifest.webmanifest?fresh=1&t="+Date.now(),{cache:"no-store",signal:c.signal});netWeak=false}catch(e){netWeak=true}finally{clearTimeout(t);netBusy=false}
+  lampNet()}
+window.addEventListener("online",()=>{lampNet();lampTeams();probeNet()});window.addEventListener("offline",()=>{lampNet();lampTeams()});
+let lampQ={wait:0,load:0,err:0},authInit=false;
+function lampTeams(){
+  const login=()=>token(true).catch(e=>toast(e.message)),w=lampQ.wait,f=n=>n===1?"1 Foto":n+" Fotos",up=["Jetzt hochladen",()=>$("#btnRetry").click()];
+  if(!authInit){setLamp("teams","","prüft …","Anmeldung wird geprüft","Einen Moment.");return}
+  if(!S.clientId)setLamp("teams","bad","einrichten","Upload ist nicht eingerichtet","Fotos bleiben auf dem Handy, bis die Anmeldung in den Einstellungen eingerichtet ist.",["Einstellungen öffnen",()=>openSettings()]);
+  else if(!account)setLamp("teams","bad","anmelden","Du bist nicht angemeldet","Melde dich einmal mit deinem Firmenkonto an. Bis dahin bleiben die Fotos auf dem Handy.",["Bei Microsoft anmelden",login]);
+  else if(authLost)setLamp("teams","bad","anmelden","Anmeldung ist abgelaufen","Fotos bleiben auf dem Handy, bis du dich neu anmeldest.",["Neu anmelden",login]);
+  else if(lampQ.err)setLamp("teams","bad","Fehler",`${f(lampQ.err)} nicht hochgeladen`,"Tippe auf „Jetzt hochladen“. Klappt es wieder nicht, tippe im Verlauf auf das Foto, dort steht der Grund.",up);
+  else if(!S.kst)setLamp("teams","warn","Baustelle?","Noch keine Baustelle gewählt","Wähle oben im grünen Feld die Baustelle, damit die Fotos im richtigen Team landen.");
+  else if(lampQ.load)setLamp("teams","","lädt …","Fotos werden hochgeladen","Lass die App bitte offen, bis der Haken kommt.");
+  else if(w)setLamp("teams","warn",w===1?"1 wartet":w+" warten",w===1?"1 Foto wartet auf den Upload":w+" Fotos warten auf den Upload",navigator.onLine?"Die Fotos sind auf dem Handy gespeichert und noch nicht in Teams.":"Die Fotos sind auf dem Handy gespeichert. Sobald wieder Internet da ist, lädt die App sie hoch.",navigator.onLine?up:null);
+  else setLamp("teams","ok","bereit","Teams ist verbunden",`Fotos landen bei ${kstLabel(S.kst)}. Es wartet kein Foto.`)}
+function lampCheck(){if(document.hidden)return;
+  if(pos&&Date.now()-pos.t>90000)gpsAgain(false);
+  if(gotOri&&Date.now()-headT>10000)setLamp("comp","warn","fehlt","Kompass liefert nichts","Beweg das Handy kurz in Form einer Acht. Bleibt es dabei, die App ganz schließen und neu öffnen. Fotos gehen trotzdem, nur ohne Blickrichtung.");
+  if(netWeak)probeNet()}
+setInterval(lampCheck,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTimeout(lampCheck,2500);probeNet()}});
 let pos=null,lastGeo=null,geoBusy=false;
 function startGPS(){
-  if(!navigator.geolocation||!window.isSecureContext){setChip("#chipGps",window.isSecureContext?"Kein GPS":"GPS nur über HTTPS","bad");return}
+  if(!navigator.geolocation||!window.isSecureContext){setLamp("gps","bad","fehlt","Kein GPS verfügbar",window.isSecureContext?"Dieses Gerät liefert keinen Standort. Trag die Adresse bitte von Hand ein.":"Der Standort geht nur über eine https-Adresse.");return}
+  setLamp("gps","","sucht …","GPS wird gesucht","Das dauert im Freien meist nur ein paar Sekunden. Kommt eine Frage nach dem Standort, tippe auf „Erlauben“.");
   navigator.geolocation.watchPosition(p=>{
     setPos(p);
-  },e=>setChip("#chipGps",e.code===1?"GPS-Zugriff verweigert":"GPS-Fehler","bad"),{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+  },lampGpsErr,{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
 }
 function setPos(p){pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,alt:p.coords.altitude,t:Date.now()};renderPos();dropStaleAddr();maybeGeocode();prefetchMap()}
 function renderPos(){
@@ -556,7 +612,7 @@ function renderPos(){
   $("#utm").innerHTML=`${u.zone}${u.band} <span>E</span> ${grp(u.E)} <span>N</span> ${grp(u.N)}`;
   $("#latlon").textContent=`${pos.lat.toFixed(6)}° N · ${pos.lon.toFixed(6)}° E`;
   $("#acc").textContent=`± ${acc} m`;
-  setChip("#chipGps",`GPS ± ${acc} m`,acc<=15?"ok":acc<=50?"warn":"bad");
+  lampGps(acc);
   autoPickKst();checkSite();
 }
 function distM(la1,lo1,la2,lo2){const R=6371000,r=Math.PI/180,dLa=(la2-la1)*r,dLo=(lo2-lo1)*r,x=Math.sin(dLa/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
@@ -789,19 +845,20 @@ function onOri(e){
   gotOri=true;
   const r=h*Math.PI/180;hx=hx*0.75+Math.cos(r)*0.25;hy=hy*0.75+Math.sin(r)*0.25;
   heading=(Math.atan2(hy,hx)*180/Math.PI+360)%360;headT=Date.now();
-  const now=Date.now();if(now-lastChip>300){lastChip=now;setChip("#chipCompass",`Blick ${Math.round(heading)}° ${dirName(heading)}`,"ok")}
+  const now=Date.now();if(now-lastChip>300){lastChip=now;setLamp("comp","ok","bereit","Kompass ist bereit",`Blickrichtung ${Math.round(heading)}° ${dirName(heading)}. Sie steht im Stempel.`)}
 }
 function listenOri(){
   if("ondeviceorientationabsolute" in window)window.addEventListener("deviceorientationabsolute",onOri);
   window.addEventListener("deviceorientation",onOri);
-  setTimeout(()=>{if(!gotOri)setChip("#chipCompass","Kein Kompass – nur Karten-Nordpfeil","warn")},4000);
+  setTimeout(()=>{if(!gotOri)setLamp("comp","warn","fehlt","Kein Kompass","Dieses Gerät liefert keine Blickrichtung. Fotos gehen trotzdem, im Stempel fehlt nur die Richtung.")},4000);
 }
 function initCompass(){
   if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
-    setChip("#chipCompass","Kompass aktivieren (antippen)","warn");
-    $("#chipCompass").onclick=async()=>{try{const p=await DeviceOrientationEvent.requestPermission();if(p==="granted"){setChip("#chipCompass","Kompass …","");listenOri()}else setChip("#chipCompass","Kompass verweigert","bad")}catch(e){setChip("#chipCompass","Kompass nicht verfügbar","bad")}};
-  }else if(typeof DeviceOrientationEvent!=="undefined")listenOri();
-  else setChip("#chipCompass","Kein Kompass","warn");
+    const ask=async()=>{try{const p=await DeviceOrientationEvent.requestPermission();if(p==="granted"){setLamp("comp","","startet …","Kompass startet","Einen Moment.");listenOri()}else setLamp("comp","warn","gesperrt","Kompass ist nicht erlaubt","Fotos gehen trotzdem, im Stempel fehlt nur die Richtung. Zum Erlauben die App ganz schließen, neu öffnen und beim Kompass auf „Erlauben“ tippen.")}
+      catch(e){setLamp("comp","warn","fehlt","Kein Kompass","Dieses Gerät liefert keine Blickrichtung. Fotos gehen trotzdem, im Stempel fehlt nur die Richtung.")}};
+    setLamp("comp","warn","antippen","Kompass einschalten","Das iPhone fragt nach jedem Neustart der App einmal nach.",["Einschalten",ask],true);
+  }else if(typeof DeviceOrientationEvent!=="undefined"){setLamp("comp","","startet …","Kompass startet","Einen Moment.");listenOri()}
+  else setLamp("comp","warn","fehlt","Kein Kompass","Dieses Gerät liefert keine Blickrichtung. Fotos gehen trotzdem, im Stempel fehlt nur die Richtung.");
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden){headingAtHide=freshHeading();hideT=Date.now()}});
 function freshHeading(){return heading!=null&&Date.now()-headT<3000?heading:null}
@@ -1207,7 +1264,7 @@ async function renderList(){
     if(viewIt&&viewIt.id===it.id){viewIt=it;viewState()}flashState(it);if(current&&current.id===it.id)current=it;
   }
   const wait=items.filter(i=>i.status==="wartet"||i.status==="lädt").length,err=items.filter(i=>i.status==="fehler").length;
-  setChip("#chipQueue",err?`${wait} warten · ${err} Fehler`:`${wait} wartend`,err?"bad":wait?"warn":"ok");
+  lampQ={wait,load:items.filter(i=>i.status==="lädt").length,err};lampTeams();
   const pend=items.filter(i=>!i.mainDone).length;
   if(pend>20&&!warnedQueue){warnedQueue=true;toast("Viele wartende Fotos ("+pend+"). Bitte bald im WLAN hochladen.")}
   if(pend<10)warnedQueue=false;
@@ -1240,7 +1297,7 @@ async function initMsal(){
     else if(/AADSTS65001|consent/i.test(raw)){m="Die Baukamera ist für dein Konto noch nicht freigegeben (Administratorzustimmung fehlt)."}
     else{msalApp=null}
     toast(m);$("#setStatus").textContent=m;const bt=$("#bannerText");if(bt){bt.textContent=m;$("#setupBanner").hidden=false}}}
-  updateCloud();
+  authInit=true;updateCloud();
 }
 function updateCloud(){
   const ready=!!S.clientId;
@@ -1248,11 +1305,7 @@ function updateCloud(){
   if(lost){$("#bannerText").textContent="Deine Microsoft-Anmeldung ist abgelaufen. Fotos bleiben auf dem Handy, bis du dich neu anmeldest.";$("#bannerSettings").textContent="Neu anmelden"}
   if(!ready){$("#bannerText").textContent="Upload in Teams ist noch nicht eingerichtet. Fotos werden auf dem Gerät gesammelt und später hochgeladen.";$("#bannerSettings").textContent="Jetzt einrichten"}
   else if(!account){if(!wrongAccount)$("#bannerText").textContent="Einmal mit deinem Firmenkonto anmelden, dann die Kostenstelle wählen.";$("#bannerSettings").textContent="Bei Microsoft anmelden"}
-  if(!ready)setChip("#chipCloud","Upload nicht eingerichtet","bad");
-  else if(!account)setChip("#chipCloud","Bei Microsoft anmelden","warn");
-  else if(lost)setChip("#chipCloud","Anmeldung abgelaufen","bad");
-  else if(!S.kst)setChip("#chipCloud","Kostenstelle wählen","warn");
-  else setChip("#chipCloud",`Teams: KST ${S.kst.kst||S.kst.name}`,"ok");
+  lampTeams();
   $("#btnLogin").textContent=account?`Abmelden (${account.username})`:"Bei Microsoft anmelden";
 }
 function parseTeam(t){const m=t.displayName.match(/^\s*(\d{4,})[\s_\-–]*(.*)$/);return {id:t.id,kst:m?m[1]:"",name:m?(m[2]||t.displayName):t.displayName}}
@@ -1305,8 +1358,8 @@ async function token(interactive,scopes){
 }
 async function fetchT(url,opt={},ms=45000){
   busyAt=Date.now();const c=new AbortController(),to=setTimeout(()=>c.abort(),ms);inFlight.add(c);
-  try{return await fetch(url,{...opt,signal:c.signal})}
-  catch(e){throw new Error(e&&e.name==="AbortError"?"Zeitüberschreitung beim Upload – bitte erneut versuchen.":"Netzwerkfehler beim Upload – bitte erneut versuchen.")}
+  try{const r=await fetch(url,{...opt,signal:c.signal});if(netWeak){netWeak=false;lampNet()}return r}
+  catch(e){probeNet();throw new Error(e&&e.name==="AbortError"?"Zeitüberschreitung beim Upload – bitte erneut versuchen.":"Netzwerkfehler beim Upload – bitte erneut versuchen.")}
   finally{clearTimeout(to);inFlight.delete(c)}
 }
 async function graph(path,opt={},interactive=false,scopes){
@@ -1449,7 +1502,6 @@ function renderProject(){$("#projLabel").textContent=S.kst?(S.kst.kst?`${S.kst.k
 $("#openSettings").onclick=openSettings;
 $("#seriesReset").onclick=()=>{$("#sSeries").value=CONFIG.series||""};
 $("#bannerSettings").onclick=()=>{if(!S.clientId){openSettings();return}const why=loginProblem();if(why){toast(why);return}token(true).catch(e=>toast(e.message))};
-$("#chipCloud").onclick=()=>{if(S.clientId&&(!account||authLost))token(true).catch(e=>toast(e.message));else if(account&&!S.kst)$("#kstSel").focus();else openSettings()};
 $("#setForm").addEventListener("submit",async e=>{if(e.submitter&&e.submitter.value==="save"){if(readForm())await initMsal();else updateCloud();toast("Gespeichert")}});
 function loginProblem(){
   if(location.protocol==="file:"||location.protocol==="blob:"||location.protocol==="content:")return "Die Datei ist nur lokal geöffnet. Die Anmeldung funktioniert erst, wenn die Seite über eine https://-Adresse aufgerufen wird (z. B. GitHub Pages).";
@@ -1490,7 +1542,7 @@ async function checkUpdate(){
 }
 (async function(){
   if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
-  renderTeams();fillAddr();renderHA();renderTags();startGPS();initCompass();await unstick();await prune();await renderList();
+  renderTeams();fillAddr();renderHA();renderTags();lampNet();probeNet();startGPS();initCompass();await unstick();await prune();await renderList();
   await initMsal();
   if(account&&navigator.onLine){try{await loadTeams(false)}catch(e){}await flushFolders();if(S.kst)loadSubfolders(S.kst.id,false).catch(()=>{})}
   if(S.autoUpload&&account)processQueue();
