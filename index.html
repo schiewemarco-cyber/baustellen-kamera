@@ -272,6 +272,26 @@ dialog.draw{border-radius:0;margin:0}
 .chiplist input{width:26px;height:26px;flex:none;accent-color:var(--green)}
 #chipDlg h3{margin:4px 0 -8px}
 #chipAdd{flex:none}
+.defbar{width:100%;min-height:60px;padding:10px 16px;border:0;background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px;font:800 20px/1.2 var(--f-display);cursor:pointer;text-align:left}
+.defbar>span{display:flex;align-items:center;gap:10px;font:700 16px/1.2 var(--f-body);color:var(--muted)}
+.defbar #defCount.has{background:#c4302f;color:#fff;padding:7px 10px}
+.defbar svg{width:20px;height:20px;color:var(--deep)}
+.dtabs{display:flex;gap:8px}.dtabs .btn{flex:1}.dtabs .btn.on{background:var(--green);color:#fff}
+.dlist{list-style:none;margin:0;padding:0;border-top:1px solid #dfe3df}
+.dlist li{border-bottom:1px solid #dfe3df}.dlist .empty{padding:16px 0}
+.drow{width:100%;padding:10px 0;border:0;background:none;color:var(--ink);display:flex;gap:10px;align-items:center;text-align:left;font:500 16px/1.3 var(--f-body);cursor:pointer}
+.drow>span:last-child{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.drow b{font:700 18px/1.2 var(--f-display)}.drow small{font-size:15px;color:var(--muted)}
+.dpic{flex:none;display:block;width:76px;height:76px;background:var(--field)}.dpic img{width:100%;height:100%;object-fit:cover;display:block}
+.dpic.after{box-shadow:inset 0 0 0 3px var(--green);padding:3px}
+.dpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dpair>div{display:flex;flex-direction:column;gap:8px;min-width:0}.dpair b{font:700 16px/1.2 var(--f-display)}
+.dpair button{padding:0;border:0;background:none;cursor:pointer;display:block}
+.dpair .dpic{width:100%;height:auto;aspect-ratio:3/4}.dpair .dpic.none{display:grid;place-items:center;color:var(--muted);font-size:16px}
+.dbig{width:100%;max-height:68dvh;object-fit:contain;display:block;background:var(--ink)}
+.islide svg{display:block;width:100%;height:auto}.islide h2{margin:18px 0 8px}.islide p{margin:0 0 10px;font:500 17px/1.45 var(--f-body)}
+.idots{display:flex;gap:6px;flex:1;max-width:150px}.idots i{height:6px;flex:1;background:var(--field)}.idots i.on{background:var(--green)}
+#defDlg .row:first-child,#defOne .row:first-child,#defAskDlg .row:first-child,#defBigDlg .row:first-child{flex-wrap:nowrap;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -329,6 +349,7 @@ dialog.draw{border-radius:0;margin:0}
       <div class="warnline" id="haWarn" hidden></div>
     </div>
   </section>
+  <button type="button" class="defbar" id="defBar">Mängelliste<span><span id="defCount">nichts offen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
   <section class="panel">
     <h2>Verlauf</h2>
     <ul class="list" id="list"><li class="empty">Noch keine Fotos. Tippe unten auf „Foto aufnehmen“.</li></ul>
@@ -362,7 +383,45 @@ dialog.draw{border-radius:0;margin:0}
   <img id="previewImg" alt="Foto mit Stempel">
   <dl class="facts" id="viewFacts"></dl>
   <div class="btns"><button type="button" class="btn primary" id="btnUpload">Jetzt hochladen</button><a class="btn primary" id="viewLink" target="_blank" rel="noopener">In Teams öffnen</a><button type="button" class="btn" id="btnDraw">Einzeichnen</button><button type="button" class="btn" id="btnShare">Teilen</button></div>
+  <button type="button" class="btn" id="viewDef">In die Mängelliste</button>
   <button type="button" class="btn danger" id="viewDel">Aus dem Verlauf löschen</button>
+</div></dialog>
+<dialog id="defDlg" class="sheet"><div class="sheetin">
+  <div class="row"><h2>Mängelliste</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="sub" id="defSite"></div>
+  <div class="dtabs"><button type="button" class="btn" id="defTab_open">Offen</button><button type="button" class="btn" id="defTab_done">Behoben</button></div>
+  <ul class="dlist" id="defUl"></ul>
+  <div class="btns"><button type="button" class="btn" id="defPdf">Als PDF</button></div>
+  <div class="row"><span class="sub" id="defInfo" aria-live="polite"></span><button type="button" class="link" id="defReload">Neu laden</button></div>
+</div></dialog>
+<dialog id="defOne" class="sheet"><div class="sheetin">
+  <div class="row"><h2 id="defOneHead">Mangel</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <div class="dpair" id="defPair"></div>
+  <div class="field"><label for="defTx">Beschreibung</label><input type="text" id="defTx" maxlength="120" autocomplete="off" placeholder="z. B. Pflaster lose"></div>
+  <div class="btns"><button type="button" class="btn primary" id="defFix">Behoben: Foto machen</button></div>
+  <div class="btns"><button type="button" class="btn" id="defMore">Weiteres Foto</button><button type="button" class="btn" id="defNoPic">Ohne Foto erledigt</button></div>
+  <dl class="facts" id="defFacts"></dl>
+  <button type="button" class="btn danger" id="defDel">Aus der Mängelliste entfernen</button>
+</div></dialog>
+<dialog id="defAskDlg" class="sheet"><div class="sheetin">
+  <div class="row"><h2>Welcher Mangel ist behoben?</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <ul class="dlist" id="defAskList"></ul>
+  <div class="btns"><button type="button" class="btn" data-close>Keiner davon</button></div>
+</div></dialog>
+<dialog id="defBigDlg" class="sheet"><div class="sheetin">
+  <div class="row"><h2>Foto</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+  <img id="defBigImg" class="dbig" alt="Foto zum Mangel"><div class="sub" id="defBigMsg" aria-live="polite"></div>
+  <div class="btns"><a class="btn" id="defBigLink" target="_blank" rel="noopener">In Teams öffnen</a></div>
+</div></dialog>
+<dialog id="introDlg" class="sheet" aria-label="Einführung"><div class="sheetin">
+  <div class="row"><div class="idots" id="introDots" aria-hidden="true"><i></i><i></i><i></i></div><button type="button" class="link" data-close>Überspringen</button></div>
+  <section class="islide"><svg viewBox="0 0 320 190" aria-hidden="true"><rect width="320" height="190" fill="#f1f3f1"/><rect x="50" y="0" width="220" height="46" fill="#fff"/><g font-family="Barlow,Arial,sans-serif" font-size="10" font-weight="600" fill="#0f0f0f" text-anchor="middle"><text x="80" y="14">GPS</text><text x="133" y="14">Kompass</text><text x="187" y="14">Internet</text><text x="240" y="14">Teams</text></g><path d="M71 20h18v18h-18z" fill="#009640"/><path d="M75 29l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M124 20h18v18h-18z" fill="#009640"/><path d="M128 29l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M178 20h18v18h-18z" fill="#009640"/><path d="M182 29l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M231 20h18v18h-18z" fill="#009640"/><path d="M235 29l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="50" y="58" width="220" height="112" fill="#009640"/><rect x="62" y="80" width="196" height="26" fill="#fff"/><path d="M238 90l5 5 5-5" fill="none" stroke="#007a34" stroke-width="2.5"/><g font-family="Barlow,Arial,sans-serif" fill="#fff"><text x="62" y="74" font-size="11">Baustelle</text><text x="62" y="126" font-size="11">Adresse</text><text x="62" y="146" font-size="16" font-weight="800">Musterstraße 12</text><text x="70" y="98" font-size="14" font-weight="700" style="fill:#0f0f0f">Deine Baustelle</text></g></svg>
+    <h2>Baustelle prüfen</h2><p>Wähle oben die Baustelle. Die Adresse findet das Handy selbst, wenn du den Standort erlaubst. Beim ersten Mal meldest du dich mit deinem Firmenkonto an.</p><p>Steht oben alles auf Grün, kann es losgehen. Bei Gelb oder Rot hilft ein Tipp darauf.</p></section>
+  <section class="islide" hidden><svg viewBox="0 0 320 190" aria-hidden="true"><rect width="320" height="190" fill="#f1f3f1"/><g font-family="Barlow,Arial,sans-serif" font-size="13" font-weight="700"><rect x="30" y="20" width="84" height="32" fill="#e3f2e8"/><text x="42" y="41" fill="#00552a">Vor Beginn</text><rect x="122" y="20" width="84" height="32" fill="#009640"/><text x="134" y="41" fill="#fff">Warnband</text><rect x="214" y="20" width="76" height="32" fill="#e3f2e8"/><text x="230" y="41" fill="#00552a">Mangel</text></g><rect x="30" y="68" width="260" height="58" fill="#009640"/><path d="M72 89h7l4-6h14l4 6h7v22H72z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="90" cy="99" r="6" fill="none" stroke="#fff" stroke-width="3"/><text x="122" y="104" font-family="Barlow,Arial,sans-serif" font-size="20" font-weight="800" fill="#fff">Foto aufnehmen</text><path d="M160 132v14m-6-6l6 6 6-6" fill="none" stroke="#0f0f0f" stroke-width="2.5"/><path d="M118 154h30l5 6h49v26h-84z" fill="#0f0f0f"/><text x="136" y="178" font-family="Barlow,Arial,sans-serif" font-size="13" font-weight="700" fill="#fff">Teams</text></svg>
+    <h2>Foto machen</h2><p>Tippe eine Notiz an, wenn du magst, und drücke den großen grünen Knopf. Datum, Adresse und Karte kommen von allein ins Foto.</p><p>Das Foto landet im Teams-Ordner der Baustelle. Ohne Netz wartet es auf dem Handy, bis du die App wieder mit Internet offen hast.</p></section>
+  <section class="islide" hidden><svg viewBox="0 0 320 190" aria-hidden="true"><rect width="320" height="190" fill="#f1f3f1"/><g font-family="Barlow,Arial,sans-serif" font-size="14" font-weight="800"><text x="36" y="30" fill="#0f0f0f">Vorher</text><text x="186" y="30" fill="#0f0f0f">Nachher</text></g><rect x="36" y="40" width="98" height="124" fill="#8d8d90"/><path d="M36 40h98v28H36z" fill="#b9cbd6"/><path d="M58 164l14-60 20-14 18 22 10 52z" fill="#3d2d1d"/><path d="M84 88l-10 22 16 10-8 22" fill="none" stroke="#f1f3f1" stroke-width="3"/><path d="M144 102h28m-8-8l8 8-8 8" fill="none" stroke="#0f0f0f" stroke-width="3"/><rect x="186" y="40" width="98" height="124" fill="#8d8d90"/><path d="M186 40h98v28h-98z" fill="#b9cbd6"/><path d="M186 92h98M186 116h98M186 140h98M210 68v24M250 68v24M230 92v24M270 92v24M210 116v24M250 116v24M230 140v24M270 140v24" stroke="#6e6e72" stroke-width="2"/><rect x="252" y="132" width="32" height="32" fill="#009640"/><path d="M260 148l6 6 11-13" fill="none" stroke="#fff" stroke-width="4"/></svg>
+    <h2>Mängel festhalten</h2><p>Tippe vor dem Foto auf „Mangel“. Dann steht es in der Mängelliste der Baustelle, auch für die Kollegen.</p><p>Ist er behoben, öffnest du ihn in der Liste und machst das zweite Foto. Vorher und Nachher gibt es zusammen als PDF.</p></section>
+  <div class="btns"><button type="button" class="btn" id="introBack" hidden>Zurück</button><button type="button" class="btn primary" id="introNext">Weiter</button></div>
 </div></dialog>
 <dialog id="chipDlg" class="sheet"><div class="sheetin">
   <div class="row"><h2>Notiz-Knöpfe</h2><button type="button" class="iconbtn" data-close aria-label="Schließen">✕</button></div>
@@ -451,7 +510,7 @@ dialog.draw{border-radius:0;margin:0}
     <div class="field"><label for="sSeries">Fotoreihen</label><textarea id="sSeries" rows="9"></textarea></div>
     <button type="button" class="link" id="seriesReset">Fotoreihen auf Vorgabe zurücksetzen</button>
     <p class="help">Eine Zeile mit <code>#</code> beginnt eine neue Fotoreihe, darunter ein Schritt pro Zeile. Eine Reihe mit nur einem Schritt ist ein Einzel-Nachweis ohne Schrittfolge. Mit <code>| Stärke (cm)</code> hinter einem Schritt fragt die App einen Messwert ab, der im Foto und im Dateinamen steht.</p>
-    <div class="btns"><button type="button" class="btn" id="sChipEdit">Notiz-Knöpfe bearbeiten</button></div>
+    <div class="btns"><button type="button" class="btn" id="sChipEdit">Notiz-Knöpfe bearbeiten</button><button type="button" class="btn" id="sIntro">Einführung ansehen</button></div>
     <label class="check"><input type="checkbox" id="sOrig"> Originalfoto ohne Stempel zusätzlich hochladen (Unterordner „Originale“)</label>
     <label class="check"><input type="checkbox" id="sLogo"> Firmenlogo im Stempel</label>
     <label class="check"><input type="checkbox" id="sSound"> Ton &amp; Vibration bei der Aufnahme</label>
@@ -528,7 +587,7 @@ if(!S.seriesCustom)S.seriesText=CONFIG.series||"";
 if(!S.targetCustom&&S.targetName!==CONFIG.targetName){S.targetName=CONFIG.targetName;S.folders={};S.subfolders={}}
 const saveS=()=>LS.set("bk.settings",S);
 const $=s=>document.querySelector(s);
-const VERSION="2026-12-22j";
+const VERSION="2026-12-22k";
 const DB={mem:new Map(),bmem:new Map(),db:null,failed:false,
   async open(){if(this.db||this.failed)return this.db;try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("baustellenkamera",2);
     r.onupgradeneeded=e=>{const db=r.result,tx=e.target.transaction;
@@ -815,7 +874,7 @@ async function loadSubfolders(gid,interactive){
   const t0=Date.now();
   const f=await findTarget(gid,interactive);
   const r=await graph(`/drives/${f.driveId}/items/${f.itemId}/children?$select=name,folder&$top=200`,{},interactive);
-  S.subfolders[gid]=(r.value||[]).filter(x=>x.folder&&x.name!=="Originale").map(x=>x.name).sort((a,b)=>a.localeCompare(b,"de",{numeric:true}));
+  S.subfolders[gid]=(r.value||[]).filter(x=>x.folder&&x.name!=="Originale"&&x.name!==DEF_TOP).map(x=>x.name).sort((a,b)=>a.localeCompare(b,"de",{numeric:true}));
   for(const x of [...pendingFolders(),...madeFolders.filter(m=>m.t>=t0)])if(x.gid===gid)addFolder(gid,x.name);
   saveS();if(S.kst&&S.kst.id===gid)renderFolders();
 }
@@ -1004,7 +1063,7 @@ function addExif(url,d){
 }
 function urlToBlob(u){const [h,b]=u.split(","),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:"image/jpeg"})}
 let shotT=0,shotH=null;
-function openCam(){hideFlash();shotT=Date.now();shotH=freshHeading();$("#fileIn").click()}
+function openCam(cx){shotCtx=cx||null;hideFlash();shotT=Date.now();shotH=freshHeading();$("#fileIn").click()}
 function shotHeading(){if(shotT&&hideT>shotT&&headingAtHide!=null)return headingAtHide;const h=freshHeading();return h!=null?h:shotH}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function renderPre(){
@@ -1036,14 +1095,16 @@ async function shotPos(){
   return pos&&Date.now()-pos.t<600000?{...pos}:null;
 }
 async function processPhoto(file){
-  const t=new Date(),h=shotHeading(),p=await shotPos(),a={...addr},kst=S.kst?{...S.kst}:null,note=(S.note||"").trim(),ser=curSeries();let ha=null;
-  if(ser){const i=Math.min(HA.idx,ser.steps.length-1),stp=ser.steps[i],mv=(S.meas||"").trim();
+  const cx=shotCtx,df=cx&&DEFS.get(cx.id);shotCtx=null;
+  const t=new Date(),h=shotHeading(),p=await shotPos(),a=df?{...df.a}:{...addr},kst=df&&df.kst&&S.teams.find(x=>x.id===df.kst.id)||S.kst,note=df?[cx.fix?"Mangel behoben":"Mangel",df.tx.v].filter(Boolean).join(", "):(S.note||"").trim(),ser=curSeries();let ha=null;
+  if(ser&&!df){const i=Math.min(HA.idx,ser.steps.length-1),stp=ser.steps[i],mv=(S.meas||"").trim();
     ha={i,n:ser.steps.length,single:ser.steps.length<2,name:stp.name,series:ser.name,meas:stp.label&&mv?`${stp.label}: ${mv}${stp.unit?" "+stp.unit:""}`:"",measShort:stp.label&&mv?`${mv}${stp.unit}`:""}}
-  const {it,blob}=await storePhoto(file,{t,h,p,a,kst,note,ha,logo:S.logoInStamp},curPref().folder);
+  const {it,blob}=await storePhoto(file,{t,h,p,a,kst:kst?{...kst}:null,note,ha,logo:S.logoInStamp},curPref().folder);
   await setCurrent(it,blob);showFlash(it,blob);await renderList();captureFeedback();
   if(ha){S.meas="";$("#fMeas").value="";if(ha.single)renderHA();else haAdvance(ha.i,ser,await smallThumb(it.thumb))}
-  rememberNote(note);setNote("");
+  if(!df){rememberNote(note);setNote("")}
   learnSite(kst,p);checkSite();
+  await defShot([it],note,p,df?cx:null);
   if(!kst)toast("Keine Kostenstelle gewählt – das Foto wird beim Hochladen der dann gewählten zugeordnet.");
   if(S.autoUpload)processQueue();
 }
@@ -1090,7 +1151,7 @@ function itWhen(it){const t=it.meta?it.meta.t:it.created;if(!t)return "Aufnahmez
 const itPath=it=>[S.targetName,...(it.sub||[])].join(" › ");
 async function openView(it){
   const pdf=it.type==="application/pdf";$("#previewImg").src=it.thumb;current=null;curBlob=null;viewIt=it;viewState();$("#viewDel").classList.remove("sure");$("#viewDel").textContent="Aus dem Verlauf löschen";if(!$("#viewDlg").open)$("#viewDlg").showModal();$("#viewDlg").scrollTop=0;
-  for(const b of["#btnDraw","#btnShare"])$(b).disabled=true;$("#btnDraw").hidden=pdf;
+  for(const b of["#btnDraw","#btnShare"])$(b).disabled=true;$("#btnDraw").hidden=pdf;$("#viewDef").hidden=pdf||!it.meta||[...DEFS.values()].some(d=>d.s.v!=="gone"&&d.ph.some(x=>x.u===it.id));
   try{const b=await photoBlob(it);if(viewIt!==it||!b)return;current=it;curBlob=b;$("#btnShare").disabled=false;if(!pdf){$("#btnDraw").disabled=false;if(prevUrl)URL.revokeObjectURL(prevUrl);prevUrl=URL.createObjectURL(b);$("#previewImg").src=prevUrl}}
   catch(e){toast("Foto konnte nicht geladen werden: "+e.message)}
 }
@@ -1144,12 +1205,12 @@ $("#impDlg").addEventListener("close",()=>{for(const x of impFiles)URL.revokeObj
 $("#impGo").onclick=async()=>{
   const kst=S.teams.find(t=>t.id===$("#impKst").value)||null;if(!kst){toast("Bitte die Baustelle wählen.");$("#impKst").focus();return}
   const btn=$("#impGo"),v=k=>$("#imp"+k).value.trim(),a={street:v("Street"),no:v("No"),city:v("City"),zip:v("Zip")},note=v("Note"),folder=$("#impFolder").value,day=$("#impDate").value,list=impFiles.slice();
-  btn.disabled=true;let bad=0,last=null;
+  btn.disabled=true;let bad=0;const its=[];
   for(let i=0;i<list.length;i++){btn.textContent=`Foto ${i+1} von ${list.length} …`;
     let {t,dateOnly,p}=list[i].info;if(!t&&day){const [y,m,d]=day.split("-").map(Number);t=new Date(y,m-1,d,12);dateOnly=true}
-    try{last=await storePhoto(list[i].file,{t,dateOnly,p,h:null,a,kst:{...kst},note,ha:null,logo:S.logoInStamp,imp:new Date()},folder,i)}catch(e){bad++}}
+    try{its.push((await storePhoto(list[i].file,{t,dateOnly,p,h:null,a,kst:{...kst},note,ha:null,logo:S.logoInStamp,imp:new Date()},folder,i)).it)}catch(e){bad++}}
   rememberNote(note);$("#impDlg").close();await renderList();
-  toast(bad?`${list.length-bad} einsortiert, ${bad} nicht lesbar.`:`${list.length} ${list.length===1?"Foto":"Fotos"} einsortiert ✓`);if(S.autoUpload)processQueue();
+  toast(bad?`${list.length-bad} einsortiert, ${bad} nicht lesbar.`:`${list.length} ${list.length===1?"Foto":"Fotos"} einsortiert ✓`);if(S.kst&&S.kst.id===kst.id||isDefNote(note))await defShot(its,note,null,null);if(S.autoUpload)processQueue();
 };
 const DR={img:null,it:null,src:null,shapes:[],tool:"arrow",col:"#e3261b",cur:null,pend:null,k:1};
 const TOOLS={arrow:"Pfeil",circle:"Kreis",dim:"Maß",pen:"Stift",text:"Text"},COLS=["#e3261b","#ffd400","#ffffff","#1e78ff"];
@@ -1197,9 +1258,137 @@ $("#drawSave").onclick=async()=>{
     if(window.piexif)try{const o=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(DR.src)});url=piexif.insert(piexif.dump(piexif.load(o)),url)}catch(e){}
     const o=DR.it,now=Date.now(),blob=urlToBlob(url);
     const it={id:now+"-"+Math.random().toString(36).slice(2,7),name:o.name.replace(/(_markiert)?\.jpg$/i,"_markiert.jpg"),sub:o.sub,kst:o.kst,created:now,hasBlob:true,hasOrig:false,origName:"",thumb:thumbOf(c),status:"wartet",error:"",webUrl:"",meta:o.meta};
-    await DB.putBlob(it.id,{blob,orig:null});await DB.put(it);c.width=c.height=0;$("#drawDlg").close();if($("#viewDlg").open)$("#viewDlg").close();await setCurrent(it,blob);showFlash(it,blob,"Markierung gespeichert");await renderList();if(S.autoUpload)processQueue();
+    await DB.putBlob(it.id,{blob,orig:null});await DB.put(it);c.width=c.height=0;$("#drawDlg").close();if($("#viewDlg").open)$("#viewDlg").close();await setCurrent(it,blob);showFlash(it,blob,"Markierung gespeichert");await renderList();for(const d of DEFS.values()){const x=d.ph.find(q=>q.u===o.id);if(x)await defAdd(d,[it],x.fix,true)}if(S.autoUpload)processQueue();
   }catch(e){toast("Speichern fehlgeschlagen: "+e.message)}finally{b.disabled=false}
 };
+const DEF_TOP="Mängelliste",DEF_DIR=DEF_TOP+"/App-Daten (nicht löschen)",DEF_WORD=/(^|[^\wäöüß])m[aä]ngel($|[^\wäöüß])/i;
+const isFixNote=n=>DEF_WORD.test(n)&&/behoben|beseitigt|erledigt/i.test(n);
+const isDefNote=n=>DEF_WORD.test(n)&&!isFixNote(n)&&!/(kein|keine|ohne)\s+m[aä]ngel/i.test(n);
+const defText=n=>(n||"").split(",").map(x=>x.trim().replace(/^m[aä]ngel(\s+(behoben|beseitigt|erledigt))?(?=$|[\s:–-])[\s:–-]*/i,"")).filter(Boolean).join(", ");
+const DEFS=new Map();let defDb=null,defBusy=false,defAgain=false,defT=null,defErr="",defTab="open",defCur=null,shotCtx=null;
+const defStore={
+  open(){return defDb||(defDb=new Promise(res=>{try{const r=indexedDB.open("baukamera-maengel",1);r.onupgradeneeded=()=>r.result.createObjectStore("d",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))},
+  async run(mode,fn){const db=await this.open();if(!db)return null;return new Promise((res,rej)=>{const t=db.transaction("d",mode),q=fn(t.objectStore("d"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}};
+async function defLoad(){for(const d of await defStore.run("readonly",s=>s.getAll())||[])if(!DEFS.has(d.id))DEFS.set(d.id,d);defShow()}
+async function defPut(d,dirty){if(dirty){d.dirty=true;d.rev=(d.rev||0)+1}DEFS.set(d.id,d);await defStore.run("readwrite",s=>s.put(d));defShow();if(dirty)defSoon()}
+function defSoon(ms=1500){clearTimeout(defT);defT=setTimeout(defSync,ms)}
+const defMe=()=>account&&account.name||"";
+const defHere=()=>[...DEFS.values()].filter(d=>d.s.v!=="gone"&&(!d.kst||(S.kst&&d.kst.id===S.kst.id))).sort((a,b)=>b.t-a.t);
+const defOpen=()=>defHere().filter(d=>d.s.v==="open"),defDone=()=>defHere().filter(d=>d.s.v==="done");
+const defAddr=d=>[d.a.street,d.a.no].filter(Boolean).join(" ")||d.a.city||"Ohne Adresse";
+const defTitle=d=>d.tx.v||"Mangel";
+const defPh=(d,fix)=>{const l=d.ph.filter(x=>!!x.fix===fix),m=l.filter(x=>x.m);return m[m.length-1]||(fix?l[l.length-1]:l[0])||null};
+const defDay=t=>isoDay(new Date(t))===isoDay(new Date())?"heute":fmtDate(new Date(t));
+async function defPic(it,fix,mark){let th=it.thumb;try{const i=await loadImg(it.thumb,3000),c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext("2d").drawImage(i,0,0);th=thumbOf(c,320)}catch(e){}
+  return {u:it.id,t:it.meta&&it.meta.t||it.created,by:defMe(),th,fix:!!fix,m:!!mark,d:it.driveId||"",i:it.itemId||"",w:it.webUrl||""}}
+async function defNew(its,p){
+  const it=its[0],d={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),kst:it.kst?{id:it.kst.id,kst:it.kst.kst||"",name:it.kst.name}:null,a:{...it.meta.a},p:p?{lat:p.lat,lon:p.lon}:null,t:Date.now(),by:defMe(),ph:[],
+    tx:{v:defText(it.meta.note),t:Date.now()},s:{v:"open",t:Date.now(),by:defMe()}};
+  for(const x of its)d.ph.push(await defPic(x));await defPut(d,true);return d}
+async function defAdd(d,its,fix,mark){const l=[];for(const x of its)l.push(await defPic(x,fix,mark));d=DEFS.get(d.id)||d;d.ph.push(...l);if(fix&&d.s.v!=="done")d.s={v:"done",t:Date.now(),by:defMe()};await defPut(d,true)}
+function defState(d,v){d.s={v,t:Date.now(),by:defMe()};return defPut(d,true)}
+async function defShot(its,note,p,cx){
+  its=its.filter(Boolean);if(!its.length)return;
+  if(cx&&DEFS.has(cx.id)){const d=DEFS.get(cx.id);await defAdd(d,its,cx.fix);toast(cx.fix?"Mangel ist als behoben eingetragen ✓":"Foto ist beim Mangel dabei ✓");return}
+  if(isFixNote(note)){if(defOpen().length)defAsk(its);return}
+  if(isDefNote(note)){await defNew(its,p);toast("Steht jetzt in der Mängelliste.")}}
+function defAsk(its){const pos0=pos,box=$("#defAskList");box.textContent="";const near=d=>d.p&&pos0?distM(pos0.lat,pos0.lon,d.p.lat,d.p.lon):1e9;
+  for(const d of defOpen().sort((a,b)=>near(a)-near(b)))box.appendChild(defRow(d,async()=>{$("#defAskDlg").close();await defAdd(d,its,true);toast("Mangel ist als behoben eingetragen ✓")}));
+  hideFlash();$("#defAskDlg").showModal()}
+async function defUploaded(it){for(const d of DEFS.values()){const x=d.ph.find(q=>q.u===it.id);if(!x||x.i)continue;x.d=it.driveId;x.i=it.itemId;x.w=it.webUrl||"";if(!d.kst&&it.kst)d.kst={id:it.kst.id,kst:it.kst.kst||"",name:it.kst.name};await defPut(d,true)}}
+const defJson=d=>JSON.stringify({v:1,id:d.id,kst:d.kst,a:d.a,p:d.p,t:d.t,by:d.by,tx:d.tx,s:d.s,ph:d.ph});
+function defClean(o,id){
+  const str=(x,n=200)=>typeof x==="string"?x.slice(0,n):"",num=x=>typeof x==="number"&&isFinite(x)?x:0;
+  if(!o||typeof o!=="object"||o.id!==id||!o.kst||!o.kst.id||!o.s||!["open","done","gone"].includes(o.s.v))return null;const a=o.a||{},tx=o.tx||{};
+  return {id,kst:{id:str(o.kst.id),kst:str(o.kst.kst),name:str(o.kst.name)},a:{street:str(a.street),no:str(a.no),zip:str(a.zip),city:str(a.city)},p:o.p&&isFinite(o.p.lat)&&isFinite(o.p.lon)?{lat:+o.p.lat,lon:+o.p.lon}:null,t:num(o.t),by:str(o.by),
+    tx:{v:str(tx.v),t:num(tx.t)},s:{v:o.s.v,t:num(o.s.t),by:str(o.s.by)},
+    ph:(Array.isArray(o.ph)?o.ph:[]).slice(0,60).map(x=>({u:str(x.u),t:num(x.t),by:str(x.by),th:/^data:image\/jpeg;base64,/.test(x.th)?str(x.th,200000):"",fix:!!x.fix,m:!!x.m,d:str(x.d),i:str(x.i),w:/^https:\/\//.test(x.w)?str(x.w,1000):""})).filter(x=>x.u)}}
+function defMerge(l,r){
+  const later=(x,y)=>x.t>y.t||(x.t===y.t&&x.v>y.v)?x:y,m=new Map();
+  for(const x of [...r.ph,...l.ph]){const o=m.get(x.u);m.set(x.u,o&&(o.i||!x.i)?o:x)}
+  return {...r,tx:later(l.tx,r.tx),s:later(l.s,r.s),ph:[...m.values()].sort((x,y)=>x.t-y.t||(x.u<y.u?-1:1))}}
+async function defSync(){
+  clearTimeout(defT);if(defBusy){defAgain=true;return}
+  if(!account||authLost||!navigator.onLine||!S.clientId){defShow();return}
+  defBusy=true;defAgain=false;defErr="";defShow();
+  const ids=new Set([...DEFS.values()].filter(d=>d.dirty&&d.kst).map(d=>d.kst.id));if(S.kst)ids.add(S.kst.id);
+  for(const id of ids)try{await defSyncSite(id);LS.set("bk.defT",{...LS.get("bk.defT",{}),[id]:Date.now()})}catch(e){defErr=e.message;clearTimeout(defT);if([...DEFS.values()].some(d=>d.dirty))defT=setTimeout(defSync,60000)}
+  defBusy=false;defShow();if(defAgain)defSoon(300)}
+async function defSyncSite(kid){
+  const f=await findTarget(kid,false),enc=p=>p.split("/").map(encodeURIComponent).join("/"),base=`/drives/${f.driveId}/items/${f.itemId}:/${enc(DEF_DIR)}`,remote=[];
+  let u=base+":/children?$select=id,name,eTag&$top=200";
+  try{while(u){const r=await graph(u);remote.push(...(r.value||[]));u=(r["@odata.nextLink"]||"").replace("https://graph.microsoft.com/v1.0","")}}catch(e){if(e.status!==404)throw e}
+  const files=remote.map(x=>({x,id:(/^M_([a-z0-9]+)\.json$/.exec(x.name)||[])[1]})).filter(q=>q.id),load=files.filter(q=>{const l=DEFS.get(q.id);return !l||l.etag!==q.x.eTag});
+  const one=async q=>{let o=null;try{o=defClean(JSON.parse(await (await driveBlob(f.driveId,q.x.id)).text()),q.id)}catch(e){if(!(e instanceof SyntaxError))throw e}
+    if(!o||o.kst.id!==kid)return;const l=DEFS.get(q.id),m=l&&l.kst?defMerge(defClean(JSON.parse(defJson(l)),q.id)||o,o):{...o,ph:defMerge(o,o).ph};
+    m.etag=q.x.eTag;m.rev=l&&l.rev||0;m.up=l&&l.up||0;m.dirty=!!l&&defJson(m)!==defJson({...o,ph:defMerge(o,o).ph});await defPut(m,false)};
+  while(load.length)await Promise.all(load.splice(0,6).map(one));
+  for(const d of [...DEFS.values()].filter(d=>d.dirty&&d.kst&&d.kst.id===kid)){const rev=d.rev,r=await graph(`${base}/M_${d.id}.json:/content?@microsoft.graph.conflictBehavior=replace`,{method:"PUT",headers:{"Content-Type":"application/json"},body:defJson(d)});
+    const n=DEFS.get(d.id);n.etag=r&&r.eTag||"";n.up=Date.now();if(n.rev===rev)n.dirty=false;await defPut(n,false)}
+  if(files.length){const have=new Set(files.map(q=>q.id));for(const d of [...DEFS.values()])if(d.kst&&d.kst.id===kid&&d.etag&&!d.dirty&&!have.has(d.id)&&Date.now()-(d.up||0)>6e5){DEFS.delete(d.id);await defStore.run("readwrite",s=>s.delete(d.id))}}}
+const defImg=(x,cls)=>{const s=document.createElement("span");s.className="dpic "+(cls||"");if(x&&x.th){const i=document.createElement("img");i.src=x.th;i.alt="";s.appendChild(i)}return s};
+function defRow(d,fn){const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("span"),h=document.createElement("b"),l1=document.createElement("small"),l2=document.createElement("small"),done=d.s.v==="done";
+  b.type="button";b.className="drow";h.textContent=defTitle(d);l1.textContent=defAddr(d);l2.textContent=done?`Behoben ${defDay(d.s.t)}${d.s.by?" von "+d.s.by:""}`:`Gemeldet ${defDay(d.t)}${d.by?" von "+d.by:""}`;
+  t.append(h,l1,l2);b.append(defImg(defPh(d,false)));if(done)b.append(defImg(defPh(d,true),"after"));b.append(t);b.onclick=fn;li.appendChild(b);return li}
+function defShow(){
+  const o=defOpen().length,bar=$("#defCount");bar.textContent=o?`${o} offen`:"nichts offen";bar.className=o?"has":"";
+  if($("#defDlg").open)defList();if(defCur&&$("#defOne").open)defOneShow()}
+function defList(){
+  const o=defOpen(),d=defDone();$("#defSite").textContent=S.kst?kstLabel(S.kst):"Keine Baustelle gewählt";
+  for(const [k,l,t] of [["open",o,"Offen"],["done",d,"Behoben"]]){const b=$("#defTab_"+k);b.textContent=`${t} (${l.length})`;b.setAttribute("aria-pressed",defTab===k);b.classList.toggle("on",defTab===k)}
+  const L=defTab==="open"?o:d,ul=$("#defUl");ul.textContent="";for(const x of L)ul.appendChild(defRow(x,()=>defGo(x)));
+  if(!L.length){const li=document.createElement("li");li.className="empty";li.textContent=defTab==="open"?"Keine offenen Mängel. Tippe beim Fotografieren auf „Mangel“, dann steht das Foto hier.":"Noch nichts behoben.";ul.appendChild(li)}
+  $("#defPdf").hidden=!(o.length+d.length);
+  const t=S.kst&&LS.get("bk.defT",{})[S.kst.id],when=t?`${defDay(t)}, ${fmtTime(new Date(t)).slice(0,5)} Uhr`:"";
+  $("#defInfo").textContent=defBusy?"Wird mit Teams abgeglichen …":!account?"Nicht angemeldet. Du siehst nur die Mängel auf diesem Handy.":!navigator.onLine?`Kein Internet.${when?` Stand: ${when}.`:""} Änderungen kommen später in Teams an.`:defErr?`Abgleich hat nicht geklappt: ${defErr}`:when?`Mit Teams abgeglichen: ${when}`:"Noch nicht mit Teams abgeglichen."}
+function defGo(d){defCur=d.id;defOneShow(true);$("#defOne").showModal();$("#defOne").scrollTop=0}
+function defOneShow(first){const d=DEFS.get(defCur);if(!d||d.s.v==="gone"){$("#defOne").close();return}
+  const done=d.s.v==="done",act=document.activeElement===$("#defTx");$("#defOneHead").textContent=defAddr(d);if(first||!act)$("#defTx").value=d.tx.v;
+  const box=$("#defPair");box.textContent="";for(const [t,fix] of [["Vorher",false],["Nachher",true]]){const f=document.createElement("div"),c=document.createElement("b");c.textContent=t;f.appendChild(c);const l=d.ph.filter(x=>!!x.fix===fix);
+    if(!l.length){const s=defImg(null,"none");s.textContent=done?"Ohne Foto":"Noch offen";f.appendChild(s)}
+    for(const x of l){const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",t+", Foto groß zeigen");b.appendChild(defImg(x));b.onclick=()=>defBig(x);f.appendChild(b)}box.appendChild(f)}
+  const fx=$("#defFacts");fx.textContent="";for(const [k,v] of [["Stand",done?"Behoben":"Offen"],["Gemeldet",defDay(d.t)+(d.by?" von "+d.by:"")],...(done?[["Behoben",defDay(d.s.t)+(d.s.by?" von "+d.s.by:"")]]:[]),["Abgleich",d.dirty?"wartet noch":"in Teams"]]){const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;b.textContent=v;fx.append(a,b)}
+  $("#defFix").textContent=done?"Weiteres Nachher-Foto":"Behoben: Foto machen";$("#defFix").classList.toggle("primary",!done);$("#defMore").hidden=done;$("#defNoPic").textContent=done?"Wieder öffnen":"Ohne Foto erledigt"}
+async function defBlob(x){const l=(await DB.all()).find(i=>i.id===x.u);let b=null;if(l)try{b=await photoBlob(l)}catch(e){}if(!b&&x.d&&x.i)b=await driveBlob(x.d,x.i);return b}
+let defUrl="",defBigN=0;
+async function defBig(x){const n=++defBigN;$("#defBigImg").src=x.th;$("#defBigLink").hidden=!x.w;if(x.w)$("#defBigLink").href=x.w;$("#defBigMsg").textContent="Foto wird geladen …";$("#defBigDlg").showModal();
+  try{const b=await defBlob(x);if(n!==defBigN)return;if(!b)throw 0;if(defUrl)URL.revokeObjectURL(defUrl);defUrl=URL.createObjectURL(b);$("#defBigImg").src=defUrl;$("#defBigMsg").textContent=""}catch(e){if(n===defBigN)$("#defBigMsg").textContent=x.i?"Das große Foto ist gerade nicht abrufbar.":"Das Foto ist noch nicht in Teams angekommen."}}
+$("#defBar").onclick=()=>{defTab="open";$("#defDlg").showModal();defList();defSync()};
+for(const k of ["open","done"])$("#defTab_"+k).onclick=()=>{defTab=k;defList()};
+$("#defReload").onclick=()=>defSync();
+$("#defTx").onchange=()=>{const d=DEFS.get(defCur),v=$("#defTx").value.trim();if(d&&v!==d.tx.v){d.tx={v,t:Date.now()};defPut(d,true)}};
+const defCam=fix=>{const d=DEFS.get(defCur);if(!d)return;$("#defOne").close();$("#defDlg").close();openCam({id:d.id,fix})};
+$("#defFix").onclick=()=>defCam(true);$("#defMore").onclick=()=>defCam(false);
+$("#defNoPic").onclick=()=>{const d=DEFS.get(defCur),v=d.s.v==="done"?"open":"done";defState(d,v);toast(v==="done"?"Als behoben eingetragen ✓":"Mangel ist wieder offen.")};
+$("#defDel").onclick=e=>{const b=e.currentTarget;if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Wirklich entfernen? Die Fotos bleiben.";return}defState(DEFS.get(defCur),"gone")};
+$("#defOne").addEventListener("close",()=>{const b=$("#defDel");b.classList.remove("sure");b.textContent="Aus der Mängelliste entfernen"});
+$("#viewDef").onclick=async()=>{const it=viewIt;await defNew([it],null);$("#viewDef").hidden=true;toast("Steht jetzt in der Mängelliste.")};
+$("#fileIn").addEventListener("cancel",()=>{shotCtx=null});
+window.addEventListener("online",()=>defSoon(800));document.addEventListener("visibilitychange",()=>{if(!document.hidden)defSoon(3000)});
+$("#defPdf").onclick=async()=>{
+  const L=[...(defTab==="open"?defOpen():defDone())].sort((a,b)=>a.t-b.t);if(!L.length){toast(defTab==="open"?"Keine offenen Mängel.":"Noch nichts behoben.");return}if(L.length>40){toast("Es passen höchstens 40 Mängel in ein PDF. Die ersten 40 sind dabei.");L.length=40}
+  const btn=$("#defPdf"),old=btn.textContent,W=1654,H=2339,M=90,pages=[],now=new Date(),total=Math.ceil(L.length/2),title=defTab==="open"?"Mängelliste – offen":"Mängelliste – behoben";btn.disabled=true;let miss=0;
+  try{const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+    for(let pg=0;pg<total;pg++){const sign=$("#pdfSign").checked&&pg===total-1,{top,bot,F,txt}=pdfFrame(g,W,H,M,title,[["Baustelle",S.kst?(S.kst.kst?`KST ${S.kst.kst} · ${S.kst.name}`:S.kst.name):"nicht angegeben"],["Anzahl",L.length===1?"1 Mangel":L.length+" Mängel"],["Stand",`${fmtDate(now)}, ${fmtTime(now).slice(0,5)} Uhr`],["Erstellt",defMe()?"von "+defMe():fmtDate(now)]],pg,total,sign);
+      const bh=(bot-top-40)/2,cw=(W-2*M-40)/2;
+      for(let k=0;k<2;k++){const n=pg*2+k,d=L[n];if(!d)break;btn.textContent=`Mangel ${n+1} von ${L.length} …`;const y=top+k*(bh+40);
+        F(800,34);txt(pdfFit(g,`${n+1}. ${defTitle(d)}`,W-2*M),M,y+32);F(500,26);txt(pdfFit(g,[defAddr(d),d.a.city].filter((v,i,a)=>v&&a.indexOf(v)===i).join(", "),W-2*M),M,y+70,"#4d4d4d");
+        txt(`Gemeldet ${fmtDate(new Date(d.t))}${d.by?" von "+d.by:""}`,M,y+108,"#4d4d4d");txt(d.s.v==="done"?`Behoben ${fmtDate(new Date(d.s.t))}${d.s.by?" von "+d.s.by:""}`:"Noch offen",M+cw+40,y+108,"#4d4d4d");
+        for(const fix of [false,true]){const x=defPh(d,fix),bx=M+(fix?cw+40:0),by=y+164,h=bh-170;F(700,28);txt(fix?"Nachher":"Vorher",bx,y+150);let im=null;
+          if(x){try{const b=await defBlob(x);if(b)im=await fileImage(b)}catch(e){}if(!im&&x.th){miss++;im=await loadImg(x.th,3000).catch(()=>null)}}
+          if(im){const s=Math.min(cw/im.naturalWidth,h/im.naturalHeight);g.drawImage(im,bx,by,im.naturalWidth*s,im.naturalHeight*s)}
+          else{g.fillStyle="#eeeeee";g.fillRect(bx,by,cw,h);F(500,28);txt(fix?(d.s.v==="done"?"Ohne Foto erledigt":"Noch offen"):"Kein Foto",bx+24,by+50,"#4d4d4d")}}}
+      pages.push(urlToBlob(c.toDataURL("image/jpeg",0.86)));if(!pg)PDF.thumb=thumbOf(c)}
+    PDF.kst=S.kst;PDF.sub=[DEF_TOP];PDF.from="def";pdfReady(pages,W,H,[title.replace(" – ","_"),isoDay(now),`${pad(now.getHours())}${pad(now.getMinutes())}`].map(safe).join("_")+".pdf");
+    if(miss)$("#pdfMsg").textContent+=`. ${miss===1?"1 Foto war":miss+" Fotos waren"} nur klein verfügbar.`;$("#pdfDlg").showModal();$("#pdfDlg").scrollTop=0;
+  }catch(e){toast("PDF fehlgeschlagen: "+e.message)}finally{btn.disabled=false;btn.textContent=old}};
+let introN=0;
+function introShow(n){introN=n;const all=document.querySelectorAll("#introDlg .islide");all.forEach((s,i)=>s.hidden=i!==n);document.querySelectorAll("#introDots i").forEach((d,i)=>d.className=i<=n?"on":"");$("#introNext").textContent=n===all.length-1?"Los geht’s":"Weiter";$("#introBack").hidden=!n;$("#introDlg").scrollTop=0}
+function introOpen(){introShow(0);$("#introDlg").showModal()}
+$("#introNext").onclick=()=>{if(introN<document.querySelectorAll("#introDlg .islide").length-1)introShow(introN+1);else $("#introDlg").close()};
+$("#introBack").onclick=()=>introShow(introN-1);
+$("#introDlg").addEventListener("close",()=>LS.set("bk.intro",1));
+$("#sIntro").onclick=()=>{$("#dlg").close();introOpen()};
 const PDF={photos:[],sub:[],kst:null,blob:null,name:"",thumb:"",run:0};
 function capFromName(n){const m=/_(\d{4})-(\d\d)-(\d\d)_(\d\d)(\d\d)\d\d(?:-\d+)?(_markiert)?(?: \d+)?\.jpe?g$/i.exec(n);if(!m)return {cap:n.replace(/\.[^.]+$/,""),when:""};
   let base=n.slice(0,m.index).replace(/_ohne-Datum$/,"");const s=/_(\d\d-.+)$/.exec(base),parts=base.split("_");
@@ -1246,33 +1435,37 @@ const FIRMA=["Horst Schulz Bauunternehmung GmbH","Anderbachstraße 2, 56072 Kobl
 function pdfDates(L){const D=[...new Set(L.map(p=>(p.when||"").split(",")[0]).filter(Boolean))].sort((a,b)=>a.split(".").reverse().join("").localeCompare(b.split(".").reverse().join("")));
   if(!D.length)return "unbekannt";return (D.length>1?`${D[0]} bis ${D[D.length-1]}`:D[0])+(L.some(p=>!p.when)?", teils unbekannt":"")}
 $("#pdfSign").checked=LS.get("bk.pdfSign",false);$("#pdfSign").onchange=e=>LS.set("bk.pdfSign",e.target.checked);
+const pdfFit=(g,t,w)=>{if(g.measureText(t).width<=w)return t;while(t&&g.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
+function pdfFrame(g,W,H,M,title,facts,pg,total,sign){
+  const F=(w,z)=>{g.font=`${w} ${z}px "Barlow",Arial,sans-serif`},txt=(t,x,y,c)=>{g.fillStyle=c||"#0f0f0f";g.fillText(t,x,y)};
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="alphabetic";g.textAlign="left";
+  const logo=document.querySelector(".logo");if(logo&&logo.naturalWidth){const lh=96;g.drawImage(logo,M,64,lh*logo.naturalWidth/logo.naturalHeight,lh)}
+  g.textAlign="right";F(700,26);txt(FIRMA[0],W-M,88);F(500,24);txt(FIRMA[1],W-M,122,"#4d4d4d");txt(FIRMA[2],W-M,154,"#4d4d4d");g.textAlign="left";
+  g.fillStyle="#009640";g.fillRect(M,186,W-2*M,5);F(800,56);txt(pdfFit(g,title,W-2*M),M,268);
+  const xs=[M,M+870],ws=[840,W-2*M-870];facts.forEach(([a,b],n)=>{const x=xs[n%2],off=n%2?125:190,yy=322+Math.floor(n/2)*46;F(500,26);txt(a,x,yy,"#4d4d4d");F(700,28);txt(pdfFit(g,b,ws[n%2]-off),x+off,yy)});
+  if(sign){const w3=(W-2*M-80)/3;["Ort, Datum","Unterschrift Auftragnehmer","Unterschrift Auftraggeber"].forEach((t,n)=>{const x=M+n*(w3+40);g.fillStyle="#0f0f0f";g.fillRect(x,H-160,w3,2);F(500,24);txt(t,x,H-126,"#4d4d4d")})}
+  g.fillStyle="#c9c9c9";g.fillRect(M,H-84,W-2*M,2);F(500,24);txt(FIRMA[0],M,H-46,"#4d4d4d");g.textAlign="right";txt(`Seite ${pg+1} von ${total}`,W-M,H-46,"#4d4d4d");g.textAlign="left";
+  return {top:410,bot:H-(sign?290:110),F,txt}}
+function pdfReady(pages,W,H,name){
+  PDF.blob=makePdf(pages,W,H);PDF.name=name;const total=pages.length;
+  const box=$("#pdfPages");box.textContent="";for(const b of pages){const i=document.createElement("img");i.alt="Seite des PDF-Nachweises";i.src=URL.createObjectURL(b);i.onload=()=>URL.revokeObjectURL(i.src);box.appendChild(i)}
+  $("#pdfPick").hidden=true;$("#pdfDone").hidden=false;$("#pdfTeams").disabled=false;$("#pdfMsg").textContent=`${total} ${total===1?"Seite":"Seiten"}, ${(PDF.blob.size/1048576).toFixed(1).replace(".",",")} MB`;$("#pdfDlg").scrollTop=0}
 $("#pdfGo").onclick=async()=>{
   const L=PDF.photos.filter(p=>p.on);if(!L.length)return;if(L.length>60){toast("Bitte höchstens 60 Fotos pro PDF.");return}
   const per=+$("#pdfPer").value,btn=$("#pdfGo"),W=1654,H=2339,M=90,pages=[],urls=[],now=new Date();btn.disabled=true;
   const cols=per===4?2:1,rows=per===1?1:2,title=$("#pdfTitle").value.trim()||"Fotonachweis",ad=$("#pdfAddr").value.trim(),k=PDF.kst,total=Math.ceil(L.length/per);
-  const fit=(g,t,w)=>{if(g.measureText(t).width<=w)return t;while(t&&g.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
   try{
     const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
     for(let pg=0;pg<total;pg++){
-      const F=(w,z)=>{g.font=`${w} ${z}px "Barlow",Arial,sans-serif`},txt=(t,x,y,c)=>{g.fillStyle=c||"#0f0f0f";g.fillText(t,x,y)},sign=$("#pdfSign").checked&&pg===total-1;
-      g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="alphabetic";g.textAlign="left";
-      const logo=document.querySelector(".logo");if(logo&&logo.naturalWidth){const lh=96;g.drawImage(logo,M,64,lh*logo.naturalWidth/logo.naturalHeight,lh)}
-      g.textAlign="right";F(700,26);txt(FIRMA[0],W-M,88);F(500,24);txt(FIRMA[1],W-M,122,"#4d4d4d");txt(FIRMA[2],W-M,154,"#4d4d4d");g.textAlign="left";
-      g.fillStyle="#009640";g.fillRect(M,186,W-2*M,5);
-      F(800,56);txt(fit(g,title,W-2*M),M,268);
-      const xs=[M,M+870],ws=[840,W-2*M-870];[["Baustelle",k?(k.kst?`KST ${k.kst} · ${k.name}`:k.name):"nicht angegeben"],["Adresse",ad||"nicht angegeben"],["Aufgenommen",pdfDates(L)],["Erstellt",`${fmtDate(now)}${account&&account.name?" von "+account.name:""}`]].forEach(([a,b],n)=>{const x=xs[n%2],off=n%2?125:190,yy=322+Math.floor(n/2)*46;F(500,26);txt(a,x,yy,"#4d4d4d");F(700,28);txt(fit(g,b,ws[n%2]-off),x+off,yy)});
-      const top=410,bot=H-(sign?290:110),gap=40,cap=92,cw=(W-2*M-gap*(cols-1))/cols,ch=(bot-top-gap*(rows-1))/rows;
+      const sign=$("#pdfSign").checked&&pg===total-1,{top,bot}=pdfFrame(g,W,H,M,title,[["Baustelle",k?(k.kst?`KST ${k.kst} · ${k.name}`:k.name):"nicht angegeben"],["Adresse",ad||"nicht angegeben"],["Aufgenommen",pdfDates(L)],["Erstellt",`${fmtDate(now)}${account&&account.name?" von "+account.name:""}`]],pg,total,sign);
+      const gap=40,cap=92,cw=(W-2*M-gap*(cols-1))/cols,ch=(bot-top-gap*(rows-1))/rows;
       for(let i=0;i<per;i++){const p=L[pg*per+i];if(!p)break;$("#pdfMsg").textContent=`Foto ${pg*per+i+1} von ${L.length} …`;
         const b=await p.get();if(!b)throw new Error("Bilddaten fehlen: "+p.cap);const im=await fileImage(b);
         const x=M+(i%cols)*(cw+gap),yy=top+Math.floor(i/cols)*(ch+gap),s=Math.min(cw/im.naturalWidth,(ch-cap)/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;
         g.drawImage(im,x+(cw-iw)/2,yy,iw,ih);const tx=x+(cw-iw)/2,mw=Math.max(iw,cw*0.6);
-        g.fillStyle="#0f0f0f";g.font='700 30px "Barlow",Arial,sans-serif';g.fillText(fit(g,`${pg*per+i+1}. ${p.cap}`,mw),tx,yy+ih+40);g.fillStyle="#4d4d4d";g.font='500 26px "Barlow",Arial,sans-serif';g.fillText(p.when||"Aufnahmezeit unbekannt",tx,yy+ih+76)}
-      if(sign){const w3=(W-2*M-80)/3;["Ort, Datum","Unterschrift Auftragnehmer","Unterschrift Auftraggeber"].forEach((t,n)=>{const x=M+n*(w3+40);g.fillStyle="#0f0f0f";g.fillRect(x,H-160,w3,2);F(500,24);txt(t,x,H-126,"#4d4d4d")})}
-      g.fillStyle="#c9c9c9";g.fillRect(M,H-84,W-2*M,2);F(500,24);txt(FIRMA[0],M,H-46,"#4d4d4d");g.textAlign="right";txt(`Seite ${pg+1} von ${total}`,W-M,H-46,"#4d4d4d");g.textAlign="left";
+        g.fillStyle="#0f0f0f";g.font='700 30px "Barlow",Arial,sans-serif';g.fillText(pdfFit(g,`${pg*per+i+1}. ${p.cap}`,mw),tx,yy+ih+40);g.fillStyle="#4d4d4d";g.font='500 26px "Barlow",Arial,sans-serif';g.fillText(p.when||"Aufnahmezeit unbekannt",tx,yy+ih+76)}
       pages.push(urlToBlob(c.toDataURL("image/jpeg",0.86)));if(!pg)PDF.thumb=thumbOf(c)}
-    PDF.blob=makePdf(pages,W,H);PDF.name=[safe(title),safe(ad),isoDay(now),`${pad(now.getHours())}${pad(now.getMinutes())}`].filter(Boolean).join("_")+".pdf";
-    const box=$("#pdfPages");box.textContent="";for(const b of pages){const i=document.createElement("img");i.alt="Seite des PDF-Nachweises";i.src=URL.createObjectURL(b);i.onload=()=>URL.revokeObjectURL(i.src);box.appendChild(i)}
-    $("#pdfPick").hidden=true;$("#pdfDone").hidden=false;$("#pdfTeams").disabled=false;$("#pdfMsg").textContent=`${total} ${total===1?"Seite":"Seiten"}, ${(PDF.blob.size/1048576).toFixed(1).replace(".",",")} MB`;$("#pdfDlg").scrollTop=0;
+    PDF.from="";pdfReady(pages,W,H,[safe(title),safe(ad),isoDay(now),`${pad(now.getHours())}${pad(now.getMinutes())}`].filter(Boolean).join("_")+".pdf");
   }catch(e){$("#pdfMsg").textContent="PDF fehlgeschlagen: "+e.message}finally{pdfCount()}
 };
 function makePdf(pages,W,H){
@@ -1284,11 +1477,11 @@ function makePdf(pages,W,H){
     obj(n+2,`<</Length ${s.length}>>\nstream\n${s}\nendstream`)});
   const x=len,N=off.length;put(`xref\n0 ${N}\n0000000000 65535 f \n`);for(let i=1;i<N;i++)put(String(off[i]).padStart(10,"0")+" 00000 n \n");
   put(`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:"application/pdf"})}
-$("#pdfBack").onclick=()=>{$("#pdfPick").hidden=false;$("#pdfDone").hidden=true;$("#pdfMsg").textContent=""};
+$("#pdfBack").onclick=()=>{if(PDF.from==="def"){$("#pdfDlg").close();return}$("#pdfPick").hidden=false;$("#pdfDone").hidden=true;$("#pdfMsg").textContent=""};
 $("#pdfShare").onclick=()=>{if(PDF.blob)shareFile(new File([PDF.blob],PDF.name,{type:"application/pdf"}))};
 $("#pdfTeams").onclick=async()=>{
   $("#pdfTeams").disabled=true;const now=Date.now(),it={id:now+"-pdf",name:PDF.name,type:"application/pdf",sub:PDF.sub,kst:PDF.kst,created:now,hasBlob:true,hasOrig:false,origName:"",thumb:PDF.thumb,status:"wartet",error:"",webUrl:""};
-  await DB.putBlob(it.id,{blob:PDF.blob,orig:null});await DB.put(it);await renderList();$("#pdfDlg").close();toast("PDF wird in Teams abgelegt: "+[S.targetName,...PDF.sub].join(" › "));processQueue(true)};
+  await DB.putBlob(it.id,{blob:PDF.blob,orig:null});await DB.put(it);await renderList();$("#pdfDlg").close();if($("#defDlg").open)$("#defDlg").close();toast("PDF wird in Teams abgelegt: "+[S.targetName,...PDF.sub].join(" › "));processQueue(true)};
 $("#btnClear").onclick=async()=>{const items=await DB.all();if(!items.length){toast("Der Verlauf ist schon leer.");return}
   const open=items.filter(i=>i.status!=="hochgeladen").length;
   $("#clearText").textContent=open?`${items.length} Fotos im Verlauf, davon ${open} noch nicht hochgeladen. Nicht hochgeladene Fotos gehen beim Löschen verloren – vorher bei Bedarf antippen und teilen.`:`Alle ${items.length} Fotos sind hochgeladen und bleiben in Teams erhalten.`;
@@ -1379,7 +1572,7 @@ function renderTarget(){
   if(S.dayFolder)parts.push(isoDay(new Date()));
   const base=parts[0].split(" › ").pop().replace(/^\d+\.\s*/,"");el.textContent=[base,...parts.slice(1)].join(" › ");el.title=parts.join(" › ");
 }
-$("#kstSel").addEventListener("change",e=>{showNewFolder(false);S.kst=S.teams.find(t=>t.id===e.target.value)||null;saveS();renderFolders();renderHA();renderTarget();renderProject();updateCloud();confirmSite();checkSite();if(S.kst&&account)loadSubfolders(S.kst.id,false).catch(err=>{$("#kstTarget").textContent=err.message})});
+$("#kstSel").addEventListener("change",e=>{defSoon(600);showNewFolder(false);S.kst=S.teams.find(t=>t.id===e.target.value)||null;saveS();renderFolders();renderHA();renderTarget();renderProject();updateCloud();confirmSite();checkSite();defShow();if(S.kst&&account)loadSubfolders(S.kst.id,false).catch(err=>{$("#kstTarget").textContent=err.message})});
 $("#reloadTeams").onclick=async()=>{if(!msalApp){toast("Bitte zuerst die Anmeldung einrichten.");openSettings();return}try{await loadTeams(true);toast(`${S.teams.length} Teams geladen`)}catch(e){toast(e.message)}};
 const folderName=s=>(s||"").normalize("NFC").replace(/["*:<>?\/\\|]+/g,"").replace(/\s+/g," ").trim().replace(/[.\s]+$/,"").slice(0,80);
 async function findTarget(gid,interactive){
@@ -1413,7 +1606,7 @@ async function fetchT(url,opt={},ms=45000){
 async function graph(path,opt={},interactive=false,scopes){
   const tk=await token(interactive,scopes);
   const r=await fetchT("https://graph.microsoft.com/v1.0"+path,{...opt,headers:{Authorization:"Bearer "+tk,...(opt.headers||{})}});
-  if(!r.ok){let m="Fehler "+r.status;try{const j=await r.json();if(j.error&&j.error.message)m=j.error.message}catch(e){}throw new Error(m)}
+  if(!r.ok){let m="Fehler "+r.status;try{const j=await r.json();if(j.error&&j.error.message)m=j.error.message}catch(e){}const er=new Error(m);er.status=r.status;throw er}
   return r.status===204?null:r.json();
 }
 async function putFile(f,rel,blob,type,interactive,check){
@@ -1436,7 +1629,7 @@ async function upload(it,interactive,skipOrig){
   const f=await findTarget(it.kst.id,interactive);
   const dir=(it.sub||[]).map(encodeURIComponent);
   if(!it.mainDone){if(!bd.blob)throw new Error("Bilddaten fehlen – bitte Foto neu aufnehmen.");const again=it.tried;it.tried=true;await DB.update(it);const r=await putFile(f,[...dir,encodeURIComponent(it.name)].join("/"),bd.blob,it.type||"image/jpeg",interactive,again);it.mainDone=true;it.itemId=r&&r.id;it.webUrl=(r&&r.webUrl)||"";
-    it.parentId=r&&r.parentReference&&r.parentReference.id;it.driveId=f.driveId;bd.blob=null;it.hasBlob=false;if(bd.orig)await DB.putBlob(it.id,bd);await DB.update(it);if(it.type!=="application/pdf")noteUpload(it)}
+    it.parentId=r&&r.parentReference&&r.parentReference.id;it.driveId=f.driveId;bd.blob=null;it.hasBlob=false;if(bd.orig)await DB.putBlob(it.id,bd);await DB.update(it);if(it.type!=="application/pdf"){noteUpload(it);await defUploaded(it)}}
   if((it.hasOrig||bd.orig)&&!it.origDone&&!skipOrig&&bd.orig){const again=it.origTried;it.origTried=true;await DB.update(it);await putFile(f,[...dir,"Originale",encodeURIComponent(it.origName)].join("/"),bd.orig,bd.orig.type||"image/jpeg",interactive,again);it.origDone=true;it.hasOrig=false;bd.orig=null;await DB.update(it)}
   if(!bd.blob&&!bd.orig)await DB.delBlob(it.id);
   return {webUrl:it.webUrl};
@@ -1589,8 +1782,9 @@ async function checkUpdate(){
 }
 (async function(){
   if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
-  renderTeams();fillAddr();renderHA();renderTags();lampNet();probeNet();startGPS();initCompass();await unstick();await prune();await renderList();
+  renderTeams();fillAddr();renderHA();renderTags();lampNet();probeNet();startGPS();initCompass();if(!LS.get("bk.intro",0))introOpen();await defLoad();await unstick();await prune();await renderList();
   await initMsal();
+  defSoon(2500);
   if(account&&navigator.onLine){try{await loadTeams(false)}catch(e){}await flushFolders();if(S.kst)loadSubfolders(S.kst.id,false).catch(()=>{})}
   if(S.autoUpload&&account)processQueue();
   if(account)scheduleNotify();
